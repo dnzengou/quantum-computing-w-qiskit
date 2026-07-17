@@ -1,0 +1,34 @@
+---
+import '~/styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Interactive quantum computing MOOC — build, practice, deploy.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="bg-navy">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0A1628" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-navy text-body font-sans antialiased">
+    <slot name="header" />
+    <main>
+      <slot />
+    </main>
+    <footer class="mt-24 py-8 border-t border-muted/15">
+      <div class="max-w-5xl mx-auto px-6 flex flex-wrap justify-between items-center gap-4 text-sm text-muted">
+        <p>Quantum Computing with Qiskit — interactive MOOC prototype.</p>
+        <p class="font-mono text-xs">EvoMetaClaw · KafCade · RRSS · ARM</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+interface Props {
+  active?: string;
+}
+
+const { active } = Astro.props;
+---
+
+<header class="sticky top-0 z-40 backdrop-blur bg-navy/85 border-b border-muted/15">
+  <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 group">
+      <span class="w-6 h-6 rounded-full bg-gradient-to-br from-teal to-gold group-hover:scale-105 transition-transform" />
+      <span class="font-semibold tracking-tight">Quantum + Qiskit</span>
+    </a>
+    <div class="flex items-center gap-3 text-sm">
+      <a href="/" class={`text-body/80 hover:text-teal ${active === 'index' ? 'text-teal' : ''}`}>Map</a>
+      <a href="/m/m0" class={`text-body/80 hover:text-teal ${active === 'm0' ? 'text-teal' : ''}`}>M0</a>
+      <a
+        href="https://github.com/dnzengou/quantum-computing-w-qiskit"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-muted hover:text-teal"
+      >
+        Repo ↗
+      </a>
+    </div>
+  </div>
+</header>

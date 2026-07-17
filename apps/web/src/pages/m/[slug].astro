@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import Module from '~/layouts/Module.astro';
+
+export async function getStaticPaths() {
+  const modules = (await getCollection('modules')).sort(
+    (a, b) => a.data.number - b.data.number
+  );
+  return modules.map((entry, i) => ({
+    params: { slug: entry.slug },
+    props: {
+      entry,
+      prev: i > 0 ? modules[i - 1] : undefined,
+      next: i < modules.length - 1 ? modules[i + 1] : undefined,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await entry.render();
+---
+
+<Module entry={entry} prev={prev} next={next}>
+  <Content />
+</Module>

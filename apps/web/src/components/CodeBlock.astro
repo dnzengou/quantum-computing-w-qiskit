@@ -1,0 +1,18 @@
+---
+interface Props {
+  lang?: string;
+  filename?: string;
+}
+
+const { lang = 'python', filename } = Astro.props;
+---
+
+<div class="my-4 rounded-lg overflow-hidden border border-teal/25 bg-code-bg">
+  {filename && (
+    <div class="px-3 py-1.5 flex justify-between items-center bg-navy-2 border-b border-teal/20">
+      <span class="text-xs font-mono text-muted">{filename}</span>
+      <span class="text-xs font-mono text-teal">{lang}</span>
+    </div>
+  )}
+  <pre class="p-4 text-sm overflow-x-auto text-body/90"><code><slot /></code></pre>
+</div>
