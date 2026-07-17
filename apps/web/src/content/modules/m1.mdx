@@ -1,0 +1,58 @@
+---
+id: m1
+number: 1
+title: Complex Numbers, Vectors, Dirac
+subtitle: The math you already know, wearing different clothes.
+load: 3
+duration_min: 45
+prereqs: [m0]
+skills: [linear-algebra, dirac-notation]
+hook: "Every quantum notation on the right is a NumPy operation on the left."
+status: stub
+---
+
+import ARMDrill from '~/islands/ARMDrill.tsx';
+
+<ARMDrill
+  client:load
+  id="m1-arm"
+  moduleId="m1"
+  questions={[
+    {
+      id: 'arm-m0-1',
+      skill: 'qubit-intuition',
+      prompt: 'The histogram showed peaks on |00⟩ and |11⟩. What made that happen?',
+      options: [
+        { label: 'The Hadamard.', correct: false },
+        { label: 'The CNOT — it entangles.', correct: true },
+        { label: 'The measurement.', correct: false },
+      ],
+    },
+    {
+      id: 'arm-m0-2',
+      skill: 'qubit-intuition',
+      prompt: 'Without the CNOT, the two qubits are…',
+      options: [
+        { label: 'Entangled.', correct: false },
+        { label: 'Independent.', correct: true },
+        { label: 'Both in |1⟩.', correct: false },
+      ],
+    },
+    {
+      id: 'arm-m0-3',
+      skill: 'qiskit-toolchain',
+      prompt: 'A `statevector_simulator` gives you…',
+      options: [
+        { label: 'A histogram of shots.', correct: false },
+        { label: 'The exact wavefunction, no shots needed.', correct: true },
+        { label: 'A queue slot on real hardware.', correct: false },
+      ],
+    },
+  ]}
+/>
+
+## Where this module goes
+
+Complex numbers, norms, bra-kets, inner products, tensor products — all as NumPy. You'll rebuild the Bell state from scratch, algebraically, and verify it against the simulator.
+
+**Coming soon.** The full slide track for this module is in the [design blueprint](https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/outputs/Quantum-Computing-with-Qiskit/slides_blueprint.md).

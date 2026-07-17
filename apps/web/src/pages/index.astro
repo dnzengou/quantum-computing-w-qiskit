@@ -1,0 +1,71 @@
+---
+import Base from '~/layouts/Base.astro';
+import Nav from '~/components/Nav.astro';
+import CourseMap from '~/components/CourseMap.astro';
+---
+
+<Base title="Quantum Computing with Qiskit — Interactive MOOC">
+  <Nav slot="header" active="index" />
+
+  <section class="max-w-4xl mx-auto px-6 pt-16 pb-10">
+    <p class="chip-teal font-mono mb-4 inline-block">MOOC · 12 modules · 6-8 weeks</p>
+    <h1 class="text-4xl md:text-6xl font-bold leading-[1.05] text-body">
+      Quantum Computing<br />
+      <span class="text-gold">with Qiskit.</span>
+    </h1>
+    <p class="mt-6 text-lg md:text-xl text-body/85 leading-relaxed max-w-2xl">
+      From complex numbers to a running portfolio optimizer, in six weeks. Every module ends with executable code you typed, ran, and debugged yourself — not watched.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/m/m0" class="btn-gold text-base">Start with M0 →</a>
+      <a
+        href="https://github.com/dnzengou/quantum-computing-w-qiskit"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-outline text-base"
+      >
+        View source
+      </a>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+      <span>⚡ Adaptive via <span class="text-teal">EvoMetaClaw</span></span>
+      <span>🎯 <span class="text-teal">SkillOpt</span>-gated capstone</span>
+      <span>🔁 <span class="text-teal">RRSS + ARM</span> assessment ladder</span>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 py-10">
+    <div class="flex items-baseline justify-between mb-2">
+      <h2 class="text-2xl font-semibold text-body">Course map</h2>
+      <span class="text-xs font-mono text-muted">KafCade — every module compounds</span>
+    </div>
+    <p class="text-body/70 mb-4 text-sm">
+      Click a module to open. Bars show cognitive load (1–5). Only <span class="text-teal">M0</span> is fully interactive right now — the rest render frontmatter previews and their ARM drills.
+    </p>
+    <CourseMap />
+  </section>
+
+  <section class="max-w-4xl mx-auto px-6 py-10 border-t border-muted/15">
+    <h2 class="text-xl font-semibold mb-4">How the pedagogy works</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div class="p-4 rounded-lg bg-navy-2 border border-muted/20">
+        <p class="chip-teal mb-2 inline-block">B + P + D</p>
+        <p class="text-body/80">Every module has a <span class="text-gold">Build</span>, a <span class="text-gold">Practice</span> rep, and a <span class="text-gold">Deploy</span> artifact you keep. No module ends without runnable code.</p>
+      </div>
+      <div class="p-4 rounded-lg bg-navy-2 border border-muted/20">
+        <p class="chip-teal mb-2 inline-block">RRSS</p>
+        <p class="text-body/80">Assessment ladder: <span class="text-gold">Recall → Recognize → Solve → Synthesize</span>. Each rung is worth more SkillOpt points; synthesis unlocks module transitions.</p>
+      </div>
+      <div class="p-4 rounded-lg bg-navy-2 border border-muted/20">
+        <p class="chip-teal mb-2 inline-block">ARM</p>
+        <p class="text-body/80">Every module opens with an <span class="text-gold">Anchor → Retrieve → Master</span> drill. Three correct in a row to advance. Try M1's drill for a taste.</p>
+      </div>
+      <div class="p-4 rounded-lg bg-navy-2 border border-muted/20">
+        <p class="chip-teal mb-2 inline-block">EvoMetaClaw</p>
+        <p class="text-body/80">Your trajectory rewrites the next three modules. Metacognition prompts (M2, M4, M12 in the design) feed the meta-model.</p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+
+const modules = (await getCollection('modules')).sort(
+  (a, b) => a.data.number - b.data.number
+);
+---
+
+<div class="my-8">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {modules.map((m) => {
+      const ready = m.data.status === 'ready';
+      return (
+        <a
+          href={`/m/${m.slug}`}
+          class={[
+            'group relative p-5 rounded-xl border transition-all overflow-hidden',
+            ready
+              ? 'border-teal/30 bg-navy-2 hover:border-teal hover:bg-navy-2/80'
+              : 'border-muted/20 bg-navy-2/40 hover:border-gold/40'
+          ].join(' ')}
+        >
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <span class="font-mono text-2xl text-gold">
+              M{String(m.data.number).padStart(2, '0')}
+            </span>
+            <div class="flex flex-col items-end gap-1">
+              <span class="text-[10px] font-mono text-muted uppercase tracking-wider">
+                {m.data.duration_min} min
+              </span>
+              <div class="flex gap-0.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span
+                    class={`w-1 h-3 rounded-sm ${
+                      n <= m.data.load ? 'bg-teal' : 'bg-muted/20'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+          <h3 class="text-base font-semibold text-body group-hover:text-teal transition-colors">
+            {m.data.title}
+          </h3>
+          <p class="mt-1 text-sm text-body/70 leading-snug">{m.data.subtitle}</p>
+          <div class="mt-4 flex items-center justify-between text-xs">
+            {ready ? (
+              <span class="text-teal font-medium">Ready →</span>
+            ) : (
+              <span class="text-muted italic">Preview</span>
+            )}
+            <span class="text-[10px] font-mono text-muted">
+              {m.data.skills[0]}
+            </span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</div>

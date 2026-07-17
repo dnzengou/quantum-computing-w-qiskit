@@ -1,0 +1,27 @@
+---
+interface Props {
+  n: number;
+  title: string;
+  layout?: 'default' | 'split' | 'full-bleed' | 'code' | 'chart' | 'title';
+  engagement?: string;
+}
+
+const { n, title, layout = 'default', engagement } = Astro.props;
+---
+
+<section
+  id={`slide-${n}`}
+  class="my-12 pt-4 border-t border-teal/10 first:border-t-0 first:pt-0 scroll-mt-16"
+  data-layout={layout}
+>
+  <div class="flex items-baseline justify-between mb-3">
+    <div class="flex items-baseline gap-3">
+      <span class="text-xs font-mono text-muted">Slide {String(n).padStart(2, '0')}</span>
+      <h2 class="text-xl md:text-2xl font-semibold text-body m-0">{title}</h2>
+    </div>
+    {engagement && <span class="chip-gold text-[10px]">{engagement}</span>}
+  </div>
+  <div class="slide-body">
+    <slot />
+  </div>
+</section>

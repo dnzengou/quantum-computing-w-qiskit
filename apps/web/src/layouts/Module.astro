@@ -1,0 +1,57 @@
+---
+import Base from './Base.astro';
+import Nav from '~/components/Nav.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'modules'>;
+  next?: CollectionEntry<'modules'>;
+  prev?: CollectionEntry<'modules'>;
+}
+
+const { entry, next, prev } = Astro.props;
+const { data } = entry;
+const isReady = data.status === 'ready';
+---
+
+<Base title={`M${data.number} — ${data.title} · Quantum + Qiskit`} description={data.subtitle}>
+  <Nav slot="header" active={entry.slug} />
+
+  <article class="max-w-3xl mx-auto px-6 pt-10 pb-16">
+    <header class="mb-8 pb-6 border-b border-muted/20">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="chip-teal font-mono">Module {String(data.number).padStart(2, '0')}</span>
+        <span class="chip-muted">
+          {data.duration_min} min · load {data.load}/5
+        </span>
+        {!isReady && <span class="chip-gold">preview</span>}
+      </div>
+      <h1 class="text-3xl md:text-4xl font-bold text-gold leading-tight">{data.title}</h1>
+      <p class="mt-2 text-lg text-body/85">{data.subtitle}</p>
+      {data.hook && (
+        <p class="mt-4 text-sm italic text-teal border-l-2 border-teal pl-4">
+          {data.hook}
+        </p>
+      )}
+    </header>
+
+    <div class="prose prose-invert max-w-none">
+      <slot />
+    </div>
+
+    <nav class="mt-16 flex justify-between items-center gap-4 pt-6 border-t border-muted/20">
+      {prev ? (
+        <a href={`/m/${prev.slug}`} class="btn-outline">
+          ← M{prev.data.number} {prev.data.title}
+        </a>
+      ) : <span />}
+      {next ? (
+        <a href={`/m/${next.slug}`} class="btn-primary">
+          M{next.data.number} {next.data.title} →
+        </a>
+      ) : (
+        <a href="/" class="btn-primary">Back to map →</a>
+      )}
+    </nav>
+  </article>
+</Base>

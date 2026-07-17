@@ -1,0 +1,22 @@
+---
+id: m2
+number: 2
+title: Qubit, Bloch Sphere, Basis States
+subtitle: The qubit is not a bit. It's a point on a sphere.
+load: 3
+duration_min: 50
+prereqs: [m1]
+skills: [bloch-geometry, basis-states]
+hook: "The pop-science lie — 'a qubit is both 0 and 1' — is the biggest source of confusion. Kill it in one image."
+status: stub
+---
+
+import Bloch from '~/islands/Bloch.tsx';
+
+## Sneak peek — the Bloch sphere
+
+<Bloch client:load initial="|0⟩" />
+
+Click any state to see where it sits geometrically. Every possible one-qubit state is a point on this surface.
+
+**Full module coming soon.** See the [design blueprint](https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/outputs/Quantum-Computing-with-Qiskit/slides_blueprint.md) for slides 15–20.
