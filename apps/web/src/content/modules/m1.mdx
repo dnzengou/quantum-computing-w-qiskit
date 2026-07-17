@@ -7,11 +7,24 @@ load: 3
 duration_min: 45
 prereqs: [m0]
 skills: [linear-algebra, dirac-notation]
-hook: "Every quantum notation on the right is a NumPy operation on the left."
-status: stub
+hook: "Every quantum notation on the right is a NumPy operation on the left. Learn the renaming, keep your intuition."
+status: ready
 ---
 
+import SlideFrame from '~/components/SlideFrame.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
 import ARMDrill from '~/islands/ARMDrill.tsx';
+import MCQ from '~/islands/MCQ.tsx';
+import Prediction from '~/islands/Prediction.tsx';
+import TensorViz from '~/islands/TensorViz.tsx';
+import SkillOpt from '~/islands/SkillOpt.tsx';
+import ProgressTracker from '~/islands/ProgressTracker.tsx';
+
+<ProgressTracker client:load slideId="m1-open" />
+
+<SlideFrame n={10} title="Anchor · retrieve · master" engagement="ARM drill">
+
+Three quick M0 questions. Three-in-a-row correct unlocks the module.
 
 <ARMDrill
   client:load
@@ -21,38 +34,121 @@ import ARMDrill from '~/islands/ARMDrill.tsx';
     {
       id: 'arm-m0-1',
       skill: 'qubit-intuition',
-      prompt: 'The histogram showed peaks on |00⟩ and |11⟩. What made that happen?',
+      prompt: 'The histogram in M0 showed peaks on |00⟩ and |11⟩. What made that happen?',
       options: [
-        { label: 'The Hadamard.', correct: false },
-        { label: 'The CNOT — it entangles.', correct: true },
+        { label: 'The Hadamard alone.', correct: false },
+        { label: 'The CNOT — it entangled the qubits.', correct: true },
         { label: 'The measurement.', correct: false },
       ],
     },
     {
       id: 'arm-m0-2',
       skill: 'qubit-intuition',
-      prompt: 'Without the CNOT, the two qubits are…',
+      prompt: 'Delete the CNOT. What did the histogram become?',
       options: [
-        { label: 'Entangled.', correct: false },
-        { label: 'Independent.', correct: true },
-        { label: 'Both in |1⟩.', correct: false },
+        { label: 'Same as before.', correct: false },
+        { label: 'Four (roughly) equal bars around 25%.', correct: true },
+        { label: '100% |00⟩.', correct: false },
       ],
     },
     {
       id: 'arm-m0-3',
       skill: 'qiskit-toolchain',
-      prompt: 'A `statevector_simulator` gives you…',
+      prompt: 'A `statevector_simulator` returns…',
       options: [
         { label: 'A histogram of shots.', correct: false },
-        { label: 'The exact wavefunction, no shots needed.', correct: true },
+        { label: 'The exact wavefunction — no shots needed.', correct: true },
         { label: 'A queue slot on real hardware.', correct: false },
       ],
     },
   ]}
 />
 
-## Where this module goes
+</SlideFrame>
 
-Complex numbers, norms, bra-kets, inner products, tensor products — all as NumPy. You'll rebuild the Bell state from scratch, algebraically, and verify it against the simulator.
+<SlideFrame n={11} title="The renaming table" engagement="reference">
 
-**Coming soon.** The full slide track for this module is in the [design blueprint](https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/outputs/Quantum-Computing-with-Qiskit/slides_blueprint.md).
+Every quantum notation on the right is a NumPy operation on the left. Screenshot this. Keep it open.
+
+| Math | NumPy |
+|:---|:---|
+| \|0⟩ (ket, column vector) | `np.array([[1], [0]])` |
+| ⟨0\| (bra, row vector) | `np.array([[1, 0]])` |
+| ⟨A\|B⟩ (inner product) | `np.dot(A_conj, B)` |
+| \|A⟩⊗\|B⟩ (tensor product) | `np.kron(A, B)` |
+| A† (dagger / conjugate transpose) | `np.conj(A).T` |
+| ‖ψ‖ = √⟨ψ\|ψ⟩ (norm) | `np.linalg.norm(psi)` |
+
+The intimidation of Dirac notation collapses when you see it's just a coordinate-change of things you already know.
+
+</SlideFrame>
+
+<SlideFrame n={12} title="Inner product, live" layout="code" engagement="predict + run">
+
+<CodeBlock lang="python" filename="inner.py">
+{`import numpy as np
+
+A = np.array([[1], [4-5j], [5], [3]])       # ket |A⟩
+B = np.array([[1, 5, -4j, -1j]])            # bra ⟨B|
+
+inner = (B @ A).item()
+print(inner)  # → (21-48j)`}
+</CodeBlock>
+
+<Prediction
+  client:load
+  id="m1-s12-predict"
+  skill="linear-algebra"
+  prompt="Will ⟨B|A⟩ come out real, imaginary, or complex?"
+  placeholder="e.g., 'real because…' or 'complex because…'"
+  keywords={['complex', 'imaginary', '21', '48', 'both']}
+  reveal={`Complex — 21 − 48i.
+
+Quantum inner products live in ℂ. Only ⟨ψ|ψ⟩ is guaranteed real (and equals ‖ψ‖² by construction). Anything else — including cross-terms in a superposition — is generally complex.
+
+If your prediction was 'real' you were probably thinking of vector dot products in Rⁿ. That intuition survives; you just add complex conjugation on the bra side.`}
+/>
+
+</SlideFrame>
+
+<SlideFrame n={13} title="Tensor products, live" engagement="RRSS-solve">
+
+The tensor product is the operation that stacks qubits. Pick two states and watch ⊗ build the 4-vector.
+
+<TensorViz client:load id="m1-s13-tensor" />
+
+<MCQ
+  client:load
+  id="m1-s13-mcq1"
+  rung="solve"
+  skill="linear-algebra"
+  question="If |A⟩ = [α, β] and |B⟩ = [γ, δ], what's the fourth entry of |A⟩⊗|B⟩?"
+  options={[
+    { label: 'α · γ', correct: false, hint: 'That is entry 0.' },
+    { label: 'β · γ', correct: false, hint: 'That is entry 2 — swapped.' },
+    { label: 'β · δ', correct: true, hint: 'Bottom-right of the block matrix.' },
+  ]}
+/>
+
+</SlideFrame>
+
+<SlideFrame n={14} title="Why this matters" engagement="skillopt · scale">
+
+n qubits → 2ⁿ complex amplitudes. This is the whole game.
+
+| n | Dim | Bytes (complex64) | Fits in |
+|:---|:---|:---|:---|
+| 1  | 2 | 16 B | anything |
+| 10 | 1 024 | 16 KB | L1 cache |
+| 20 | 1 M | 16 MB | RAM easy |
+| 30 | 1 B | 16 GB | RAM tight |
+| 40 | 1 T | 16 TB | supercomputer |
+| 50 | 10¹⁵ | 16 PB | nothing |
+
+Classical simulators wall out around n = 40. That's the floor of possible quantum advantage — and it's why VQE and QAOA (the algorithms you'll build in M9–M10) aim for 50–100 qubits, not a million.
+
+<SkillOpt client:load skill="linear-algebra" label="Linear algebra fluency" threshold={100} />
+
+Next module: Bloch geometry. You'll see |ψ⟩ as a point, gates as rotations.
+
+</SlideFrame>

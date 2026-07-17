@@ -43,7 +43,36 @@ npx vercel deploy    # dev preview
 npx vercel deploy --prod
 ```
 
-Environment variables — none required for MVP. `/api/telemetry` writes to console; wire it to your analytics later.
+### Environment variables
+
+All optional. Sensible fallbacks everywhere.
+
+| Var | Purpose | Fallback |
+|---|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Persist telemetry events to Vercel KV (Redis-backed list, capped at 10 000). Set by adding the Vercel KV integration to your project. | Log events to Vercel function stdout. |
+| `TELEMETRY_ADMIN_TOKEN` | Enables the `/api/telemetry/export` endpoint (Bearer-token gated). Rotate periodically. | Endpoint returns 501. |
+
+### Telemetry endpoints
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/api/telemetry` | POST | Batched event ingest. Rate-limited to 240 events/learner/min when KV is on. |
+| `/api/telemetry` | GET | Health check + backend status. |
+| `/api/telemetry/export` | GET | NDJSON dump of the last N (≤10 000) events. Admin-token gated. |
+
+Export a recent batch:
+
+```bash
+curl -H "Authorization: Bearer $TELEMETRY_ADMIN_TOKEN" \
+     "https://<your-app>.vercel.app/api/telemetry/export?count=1000" \
+     > events.ndjson
+```
+
+Pipe to jq for analysis:
+
+```bash
+jq -r '.kind' events.ndjson | sort | uniq -c | sort -rn
+```
 
 ## Structure
 
@@ -54,7 +83,9 @@ apps/web/
 │   │   ├── config.ts               ← schema for modules
 │   │   └── modules/
 │   │       ├── m0.mdx              ← full: Cold Start (Bell state in 90s)
-│   │       └── m1.mdx … m12.mdx    ← stubs with frontmatter
+│   │       ├── m1.mdx              ← full: Complex Numbers, Vectors, Dirac
+│   │       ├── m2.mdx              ← full: Qubit, Bloch, Basis States
+│   │       └── m3.mdx … m12.mdx    ← stubs with frontmatter
 │   ├── layouts/
 │   │   ├── Base.astro
 │   │   └── Module.astro
@@ -68,14 +99,16 @@ apps/web/
 │   │   ├── Prediction.tsx
 │   │   ├── ARMDrill.tsx
 │   │   ├── SkillOpt.tsx
-│   │   ├── Bloch.tsx
+│   │   ├── Bloch.tsx                ← draggable 3D-lite Bloch sphere
+│   │   ├── TensorViz.tsx            ← live Kronecker product visualizer
 │   │   ├── ColabLink.tsx
 │   │   ├── Reflection.tsx
 │   │   └── ProgressTracker.tsx
 │   ├── lib/
 │   │   ├── store.ts                 ← nanostores + localStorage
 │   │   ├── pedagogy.ts              ← RRSS + ARM helpers
-│   │   └── telemetry.ts             ← POST to /api/telemetry
+│   │   ├── telemetry.ts             ← POST to /api/telemetry
+│   │   └── kv.ts                    ← Vercel KV REST client (env-gated)
 │   ├── pages/
 │   │   ├── index.astro              ← landing + course map
 │   │   ├── m/[slug].astro           ← module renderer
