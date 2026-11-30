@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qonway — Quantum Game of Life</title>
+<meta name="description" content="Qonway — Conway's Game of Life with a quantum-inspired probability field. Draw cells, drop patterns, watch emergence. Zero install, runs in your browser.">
+<meta name="keywords" content="Conway, Game of Life, cellular automaton, quantum, qiskit, emergence, glider, Gosper gun, RLE">
+<meta property="og:title" content="Qonway — Quantum Game of Life">
+<meta property="og:description" content="Draw cells, drop patterns, watch emergence. Classical Conway and a quantum-inspired probability field, in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Qonway">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og-image.png">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="ai:purpose" content="Interactive Conway's Game of Life with a quantum-inspired probability-field variant. Educational and exploratory.">
+<meta name="ai:capabilities" content="draw, erase, step, play, pause, randomize, drop named patterns, rotate pattern, undo, classical/quantum switch, wheel/pinch zoom, RLE import/export, share seed URL">
+<meta name="ai:license" content="Apache-2.0">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"Qonway","alternateName":"Quantum Game of Life","description":"A browser-native Conway's Game of Life with a quantum-inspired probability-field mode.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web)","browserRequirements":"Modern browser with Canvas and ES2020.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"featureList":["Classical Conway rules","Quantum-inspired probability field","Click-to-drop pattern library","Rotate pattern before placing","Undo / redo","Wheel and pinch zoom","RLE import and export","Shareable seed URL","Light and dark themes"]},
+ {"@type":"SoftwareSourceCode","name":"Qonway","codeRepository":"https://github.com/dnzengou/qonwaygameoflife","programmingLanguage":["JavaScript","HTML","Python"],"license":"https://www.apache.org/licenses/LICENSE-2.0"},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"What is Qonway?","acceptedAnswer":{"@type":"Answer","text":"A browser-native Conway's Game of Life with a quantum-inspired probability-field mode, originally built at Qiskit Camp Madrid 2019."}},
+  {"@type":"Question","name":"What is the quantum mode?","acceptedAnswer":{"@type":"Answer","text":"Each cell holds a probability in [0,1]. The next step is a smooth bump around the Conway thresholds with configurable noise. Alpha encodes uncertainty."}},
+  {"@type":"Question","name":"How do I share a configuration?","acceptedAnswer":{"@type":"Answer","text":"Share copies a link whose hash carries the current board as RLE."}}
+ ]}
+]}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Qonway — editorial, dual-theme, one working surface.
+   Tokens → palette; display/body type pair; content-first spacing with gap. */
+:root {
+  --bg: #f6f4ee; --surface: #fffefb; --surface-2: #f1ede1;
+  --ink: #141418; --ink-soft: #5b5b67; --ink-faint: #8a8a95;
+  --line: #e3dfd3; --line-strong: #cdc8b7;
+  --accent: #ff5a3c; --accent-soft: #ffe4dc; --accent-ink: #7a2110;
+  --quantum: #6c4cff; --quantum-soft: #e5deff;
+  --cell: #141418; --grid: #ecead8;
+  --good: #1f8a4c; --warn: #b57f00;
+  --focus: 0 0 0 2px var(--accent);
+  --radius: 10px; --radius-sm: 6px;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --display: "Space Grotesk", var(--sans);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0e12; --surface: #15171d; --surface-2: #1b1e26;
+    --ink: #f3f1ea; --ink-soft: #a4a3ac; --ink-faint: #6b6b76;
+    --line: #262932; --line-strong: #3a3e4a;
+    --accent: #ff7a5e; --accent-soft: #3a1d14; --accent-ink: #ffb4a1;
+    --quantum: #9f87ff; --quantum-soft: #221a42;
+    --cell: #f3f1ea; --grid: #1c1f27; --good: #4bcf80; --warn: #e5b452;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0e12; --surface: #15171d; --surface-2: #1b1e26;
+  --ink: #f3f1ea; --ink-soft: #a4a3ac; --ink-faint: #6b6b76;
+  --line: #262932; --line-strong: #3a3e4a;
+  --accent: #ff7a5e; --accent-soft: #3a1d14; --accent-ink: #ffb4a1;
+  --quantum: #9f87ff; --quantum-soft: #221a42;
+  --cell: #f3f1ea; --grid: #1c1f27; --good: #4bcf80; --warn: #e5b452;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+kbd { font-family: var(--mono); font-size: 10px; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+
+.app {
+  max-width: 1240px; margin: 0 auto; padding-block: 16px 28px;
+  display: grid; gap: 14px;
+}
+
+/* Topbar */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 32px; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-size: 22px; font-weight: 700; }
+.brand .q { color: var(--accent); }
+.brand small { color: var(--ink-faint); font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.spacer { flex: 1; }
+.iconbtn {
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  padding: 6px 10px; border-radius: var(--radius-sm); font: inherit; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+}
+.iconbtn:hover { border-color: var(--line-strong); }
+.iconbtn:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* Companion */
+.companion {
+  position: relative; display: grid; gap: 8px;
+  background: linear-gradient(140deg, var(--accent-soft), transparent 60%), var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+}
+.companion .who { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--accent-ink); letter-spacing: 0.1em; text-transform: uppercase; }
+.companion .who .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.companion .msg { font-family: var(--display); font-size: 15px; line-height: 1.45; max-width: 68ch; }
+.companion .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.companion .actions button { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent-ink); cursor: pointer; }
+.companion .actions button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.companion .close { position: absolute; top: 6px; right: 8px; background: transparent; border: 0; color: var(--ink-faint); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
+.companion .close:hover { color: var(--ink); }
+.companion .step { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.1em; }
+
+/* Stage layout */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: stretch; }
+@media (max-width: 880px) { .stage { grid-template-columns: 1fr; } }
+
+/* Board card */
+.board {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-width: 0;
+}
+.board header, .board footer {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 10px; background: var(--surface);
+}
+.board header { border-bottom: 1px solid var(--line); }
+.board footer { border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+.canvasWrap { position: relative; background: var(--surface-2); min-height: 420px; }
+@media (max-width: 880px) { .canvasWrap { min-height: 360px; } }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.canvasWrap.placing canvas { cursor: copy; }
+.canvasWrap .ghost {
+  position: absolute; inset: auto; pointer-events: none; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-soft); background: var(--surface); padding: 3px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  top: 8px; left: 8px; opacity: 0; transition: opacity 0.15s;
+}
+.canvasWrap.placing .ghost { opacity: 1; }
+
+/* Toolbar pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; cursor: pointer; font-size: 12px;
+}
+.pill[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.pill.quantum[aria-pressed="true"] { background: var(--quantum-soft); border-color: var(--quantum); color: var(--quantum); }
+.pill:hover { border-color: var(--line-strong); }
+.pill:focus-visible { outline: none; box-shadow: var(--focus); }
+.pill svg { width: 12px; height: 12px; }
+.pill.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pill.primary[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+
+/* Footer stats */
+.stat { display: inline-flex; align-items: baseline; gap: 4px; }
+.stat b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+#spark { height: 22px; width: 120px; vertical-align: middle; }
+
+/* Sidebar */
+.side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px;
+}
+.panel h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); font-family: var(--mono); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.panel h3 .tag { background: var(--quantum-soft); color: var(--quantum); padding: 2px 6px; border-radius: 4px; font-size: 9px; }
+.panel .row { display: flex; align-items: center; gap: 8px; }
+.panel .row + .row { margin-top: 8px; }
+.panel label { font-size: 12px; color: var(--ink-soft); min-width: 72px; }
+.panel input[type="range"] { flex: 1; accent-color: var(--accent); }
+.panel .val { font-family: var(--mono); font-size: 11px; min-width: 40px; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.patterns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.patterns button {
+  padding: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: var(--radius-sm); font: inherit; cursor: pointer; text-align: left;
+  display: grid; grid-template-rows: 32px auto auto; gap: 4px;
+}
+.patterns button:hover { border-color: var(--accent); }
+.patterns button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.patterns svg { width: 100%; height: 32px; display: block; }
+.patterns .name { display: block; font-weight: 500; font-size: 12px; }
+.patterns .meta { display: block; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
+
+.keys { font-family: var(--mono); font-size: 11px; line-height: 1.9; color: var(--ink-soft); display: grid; gap: 2px; }
+.keys .r { display: flex; justify-content: space-between; gap: 8px; }
+
+/* Modal */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; width: min(560px, 100%); display: grid; gap: 10px; }
+.modal h3 { font-size: 16px; font-family: var(--display); }
+.modal textarea, .modal input { width: 100%; font-family: var(--mono); font-size: 12px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); resize: vertical; }
+.modal .actions { display: flex; gap: 8px; justify-content: flex-end; }
+.hint { color: var(--ink-faint); font-size: 12px; margin: 0; }
+
+/* Toast */
+.toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); padding: 8px 14px; background: var(--ink); color: var(--bg); border-radius: 999px; font-size: 12px; font-family: var(--mono); opacity: 0; transition: opacity 0.2s; z-index: 60; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+/* Footer */
+.foot { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); display: flex; gap: 14px; flex-wrap: wrap; padding: 4px 2px; align-items: center; }
+.foot a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px dotted var(--line-strong); }
+.foot a:hover { color: var(--accent); border-color: var(--accent); }
+.foot .verify { display: inline-flex; align-items: center; gap: 4px; color: var(--good); }
+.foot .verify::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+/* 3D voxel view */
+.canvasWrap canvas#cv3d { display: none; background: transparent; }
+.canvasWrap.view3d canvas#cv { display: none; }
+.canvasWrap.view3d canvas#cv3d { display: block; cursor: grab; }
+.canvasWrap.view3d.dragging canvas#cv3d { cursor: grabbing; }
+.canvasWrap.view3d .ghost { display: none; }
+.view3d-hint { position: absolute; left: 8px; bottom: 8px; font-family: var(--mono); font-size: 10px; color: var(--ink-faint); background: var(--surface); padding: 3px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+.canvasWrap.view3d .view3d-hint { opacity: 1; }
+
+/* Applications */
+.apps { display: grid; gap: 10px; margin-top: 4px; }
+.apps-intro { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.apps-intro h2 { font-family: var(--display); font-size: 20px; margin-bottom: 6px; }
+.apps-intro p { margin: 0; color: var(--ink-soft); max-width: 72ch; }
+.apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.app-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; }
+.app-card .tag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); padding: 2px 6px; border: 1px solid var(--accent); border-radius: 4px; width: fit-content; }
+.app-card h4 { font-family: var(--display); font-size: 15px; margin: 2px 0; }
+.app-card p { margin: 0; color: var(--ink-soft); font-size: 13px; }
+.app-card .where { margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--ink-faint); border-top: 1px dashed var(--line); padding-top: 6px; }
+
+/* Embed snippet */
+.embed { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 10px; }
+.embed h3 { font-family: var(--display); font-size: 16px; }
+.embed p { margin: 0; color: var(--ink-soft); max-width: 72ch; font-size: 13px; }
+.embed .snippet { position: relative; }
+.embed pre { margin: 0; padding: 12px 56px 12px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: 11px; color: var(--ink); overflow-x: auto; }
+.embed .copyBtn { position: absolute; top: 6px; right: 6px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1><span class="q">Q</span>onway</h1>
+      <small>Quantum Game of Life</small>
+    </div>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme (system / light / dark)">◐ <span id="themeLbl">auto</span></button>
+    <button class="iconbtn" id="helpBtn" aria-label="Show onboarding">Guide</button>
+    <a class="iconbtn" href="https://github.com/dnzengou/qonwaygameoflife" target="_blank" rel="noopener">GitHub ↗</a>
+  </header>
+
+  <section class="companion" id="companion" hidden aria-live="polite">
+    <button class="close" id="companionClose" aria-label="Dismiss">×</button>
+    <div class="who"><span class="dot"></span><span>Steward</span><span class="step" id="companionStep"></span></div>
+    <div class="msg" id="companionMsg"></div>
+    <div class="actions">
+      <button id="companionSkip">Skip</button>
+      <button class="primary" id="companionNext">Start</button>
+    </div>
+  </section>
+
+  <div class="stage">
+    <article class="board">
+      <header role="toolbar" aria-label="Simulation controls">
+        <button class="pill primary" id="playBtn" aria-pressed="false" title="Play / pause · Space">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path id="playIcon" d="M3 2 L10 6 L3 10 Z" fill="currentColor"/></svg>
+          <span id="playLbl">Play</span>
+        </button>
+        <button class="pill" id="stepBtn" title="Step · N">Step</button>
+        <button class="pill" id="undoBtn" title="Undo · ⌘Z / Ctrl+Z" disabled>Undo</button>
+        <span class="sep"></span>
+        <button class="pill" id="clearBtn" title="Clear · C">Clear</button>
+        <button class="pill" id="randBtn" title="Randomize · R">Random</button>
+        <span class="sep"></span>
+        <button class="pill quantum" id="quantumBtn" aria-pressed="false" title="Quantum mode · Q">Quantum</button>
+        <button class="pill" id="view3dBtn" aria-pressed="false" title="3D voxel view · 3">3D</button>
+        <span class="spacer" style="flex:1"></span>
+        <button class="pill" id="shareBtn" title="Share seed">Share</button>
+        <button class="pill" id="importBtn" title="Import RLE">Import</button>
+      </header>
+      <div class="canvasWrap" id="wrap">
+        <canvas id="cv" aria-label="Game of Life board"></canvas>
+        <canvas id="cv3d" aria-label="3D voxel view"></canvas>
+        <div class="ghost" id="ghost">Click to drop · <kbd>R</kbd> rotate · <kbd>Esc</kbd> cancel</div>
+        <div class="view3d-hint">drag to orbit · wheel zoom · press <kbd>3</kbd> to exit</div>
+      </div>
+      <footer>
+        <span class="stat">gen <b id="genLbl">0</b></span>
+        <span class="stat">pop <b id="popLbl">0</b></span>
+        <span class="stat"><b id="modeLbl">classical</b></span>
+        <span class="spacer" style="flex:1"></span>
+        <svg id="spark" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><polyline id="sparkLine" fill="none" stroke="currentColor" stroke-width="1" points=""/></svg>
+        <span id="fpsLbl">paused</span>
+      </footer>
+    </article>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Tempo</h3>
+        <div class="row"><label for="speed">Speed</label><input id="speed" type="range" min="1" max="60" value="12" aria-describedby="speedVal"><span class="val" id="speedVal">12/s</span></div>
+        <div class="row"><label for="cellSize">Cell</label><input id="cellSize" type="range" min="3" max="28" value="10" aria-describedby="cellSizeVal"><span class="val" id="cellSizeVal">10px</span></div>
+      </div>
+      <div class="panel" id="quantumPanel" hidden>
+        <h3>Quantum field <span class="tag">ψ</span></h3>
+        <div class="row"><label for="spUp">Collapse ↑</label><input id="spUp" type="range" min="0.5" max="0.95" step="0.01" value="0.75"><span class="val" id="spUpVal">0.75</span></div>
+        <div class="row"><label for="spDown">Collapse ↓</label><input id="spDown" type="range" min="0.05" max="0.5" step="0.01" value="0.25"><span class="val" id="spDownVal">0.25</span></div>
+        <div class="row"><label for="noise">Noise</label><input id="noise" type="range" min="0" max="0.2" step="0.005" value="0.03"><span class="val" id="noiseVal">0.03</span></div>
+        <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+          <label for="rngMode">Randomness</label>
+          <select id="rngMode" style="flex:1;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-family:var(--mono)">
+            <option value="pseudo">Pseudo (Math.random)</option>
+            <option value="csprng">CSPRNG (crypto)</option>
+            <option value="qrng-anu">QRNG · ANU (quantum vacuum)</option>
+            <option value="qrng-custom">QRNG · custom endpoint</option>
+          </select>
+        </div>
+        <div class="row" id="qrngStatusRow" hidden style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">
+          <span id="qrngStatus">idle</span>
+        </div>
+        <div class="row" id="qrngCustomRow" hidden>
+          <input id="qrngUrl" placeholder="https://your-qrng-endpoint/bytes" style="flex:1;font:inherit;font-size:11px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-family:var(--mono)">
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Patterns <span style="font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-left:auto;text-transform:none;letter-spacing:0">click, then drop</span></h3>
+        <div class="patterns" id="patterns"></div>
+      </div>
+      <div class="panel">
+        <h3>Keys</h3>
+        <div class="keys">
+          <div class="r"><span>Play / pause</span><kbd>Space</kbd></div>
+          <div class="r"><span>Step</span><kbd>N</kbd></div>
+          <div class="r"><span>Clear · Random</span><kbd>C</kbd> <kbd>R</kbd></div>
+          <div class="r"><span>Quantum · 3D</span><kbd>Q</kbd> <kbd>3</kbd></div>
+          <div class="r"><span>Undo</span><kbd>⌘Z</kbd></div>
+          <div class="r"><span>Draw · Erase</span><kbd>Drag</kbd> <kbd>⇧Drag</kbd></div>
+          <div class="r"><span>Zoom</span><kbd>Wheel</kbd> / Pinch</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="apps" aria-labelledby="appsTitle">
+    <div class="apps-intro">
+      <h2 id="appsTitle">Where this ends up in the real world</h2>
+      <p>Conway's Game of Life looks like a toy, and it is — but the cellular-automaton machinery underneath is a serious modeling tool. A few places you'll find it, or close cousins of it, doing paid work.</p>
+    </div>
+    <div class="apps-grid">
+      <article class="app-card"><span class="tag">Computer science</span><h4>Universal computation</h4><p>Life is Turing-complete. People have built logic gates, counters, and even a working Life machine inside Life. It's the shortest demo that emergent rules can carry any computation at all.</p><span class="where">Used in — teaching, complexity research</span></article>
+      <article class="app-card"><span class="tag">Biology · ecology</span><h4>Population &amp; disease spread</h4><p>Cellular-automaton (CA) models drop the "cell = organism / patient / tree" metaphor straight onto a grid to study growth fronts, extinction, forest fires, and how a contagion moves through a susceptible population.</p><span class="where">Used in — epidemic modeling, conservation</span></article>
+      <article class="app-card"><span class="tag">Urban &amp; traffic</span><h4>City growth &amp; traffic flow</h4><p>SLEUTH and similar CAs simulate how a city sprawls year by year; Nagel–Schreckenberg models highway traffic with the same lattice-update trick, including phantom jams.</p><span class="where">Used in — city planning, DOT simulation</span></article>
+      <article class="app-card"><span class="tag">Materials</span><h4>Crystal &amp; snowflake growth</h4><p>Dendritic growth, grain boundaries, and recrystallization are routinely modeled with CAs — each cell is a bit of metal or a water molecule picking its state from its neighbors' state.</p><span class="where">Used in — metallurgy, climate models</span></article>
+      <article class="app-card"><span class="tag">Imaging</span><h4>Noise reduction &amp; segmentation</h4><p>Simple two-state CAs are a cheap denoiser for binary images and a surprisingly good starting point for region-growing in medical imaging; the rules act as a local majority filter.</p><span class="where">Used in — MRI, satellite imagery</span></article>
+      <article class="app-card"><span class="tag">Cryptography</span><h4>Pseudo-random generators</h4><p>Elementary CA Rule 30 is one of the generators behind the random numbers in Mathematica. CA-based ciphers and hash constructions use the same unpredictable mixing.</p><span class="where">Used in — PRNGs, stream ciphers</span></article>
+      <article class="app-card"><span class="tag">Games · PCG</span><h4>Cave &amp; terrain generation</h4><p>A 4-5 rule run three times turns random noise into believable cave systems. It's one of the most-used tricks in roguelike and sandbox procedural generation.</p><span class="where">Used in — Minecraft-era level gen</span></article>
+      <article class="app-card"><span class="tag">Quantum</span><h4>Quantum simulation tests</h4><p>Quantum Game of Life variants (what Qonway hints at) are a sandbox for how superposition, entanglement, and noise change emergent behavior — relevant to how near-term quantum hardware is benchmarked.</p><span class="where">Used in — research, Qiskit demos</span></article>
+      <article class="app-card"><span class="tag">Infrastructure</span><h4>Backend-agnostic by design</h4><p>Qonway separates <em>rules</em> from <em>randomness</em> from <em>compute</em>. The randomness source is a pluggable `float()`; the compute surface is a `sample(circuit, shots)` stub that any provider (IBM, Braket, Azure, IonQ) can implement. Full registry at <code>/backends.json</code>.</p><span class="where">Reads — /backends.json · /llms.txt</span></article>
+    </div>
+    <div class="embed">
+      <h3>Embed Qonway on your page</h3>
+      <p>Drop this anywhere — a blog post, a course page, a lab's landing. The iframe carries the current seed and mode in its URL hash, so you can link to a specific starting configuration.</p>
+      <div class="snippet">
+        <button class="pill copyBtn" id="embedCopy">Copy</button>
+        <pre id="embedSnippet">&lt;iframe src="https://dnzengou.github.io/qonwaygameoflife/" width="100%" height="520" style="border:1px solid #ddd;border-radius:10px" loading="lazy" title="Qonway — Quantum Game of Life"&gt;&lt;/iframe&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Apache-2.0</span>
+    <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life" target="_blank" rel="noopener">Conway rules</a>
+    <a href="https://arxiv.org/abs/1902.07835" target="_blank" rel="noopener">Quantum GoL paper</a>
+    <a href="https://conwaylife.com/wiki/Run_Length_Encoded" target="_blank" rel="noopener">RLE format</a>
+    <span class="spacer" style="flex:1"></span>
+    <span class="verify">verifiable source on GitHub</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="card">
+    <h3 id="modalTitle">Share seed</h3>
+    <p class="hint" id="modalHint">Anyone opening this link lands on the same seed.</p>
+    <textarea id="modalText" rows="6" spellcheck="false" aria-label="Pattern text"></textarea>
+    <div class="actions">
+      <button class="pill" id="modalCancel">Close</button>
+      <button class="pill primary" id="modalPrimary">Copy link</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">ok</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const cv = $("cv"), wrap = $("wrap"), ctx = cv.getContext("2d", { alpha: false });
+
+  // Infrastructure-agnostic randomness source.
+  // Hot path stays synchronous (float()); QRNG keeps a byte buffer that refills in the background.
+  const RNG = {
+    mode: "pseudo",
+    url: "",
+    buf: null, bufLen: 0, bufIdx: 0,
+    fetching: false, lastError: null, lastAt: 0,
+    onStatus: null,
+    endpoints: {
+      "qrng-anu": "https://qrng.anu.edu.au/API/jsonI.php?length=1024&type=uint16",
+    },
+    set(mode, url) {
+      this.mode = mode; this.url = url || "";
+      this.buf = null; this.bufIdx = 0; this.lastError = null;
+      if (mode.startsWith("qrng")) this.refill();
+      this._status();
+    },
+    _status() {
+      if (!this.onStatus) return;
+      if (this.mode === "pseudo") this.onStatus({ label: "Math.random — fast, deterministic from seed", tone: "soft" });
+      else if (this.mode === "csprng") this.onStatus({ label: "crypto.getRandomValues — OS entropy", tone: "soft" });
+      else if (this.fetching) this.onStatus({ label: "fetching quantum bits…", tone: "wait" });
+      else if (this.lastError) this.onStatus({ label: `QRNG failed · ${this.lastError} · falling back to CSPRNG`, tone: "warn" });
+      else if (this.buf) this.onStatus({ label: `QRNG · ${this.bufLen - this.bufIdx}/${this.bufLen} bits in buffer`, tone: "good" });
+      else this.onStatus({ label: "QRNG · priming…", tone: "wait" });
+    },
+    async refill() {
+      if (this.fetching) return;
+      const url = this.mode === "qrng-anu" ? this.endpoints["qrng-anu"] : this.url;
+      if (!url) { this.lastError = "no endpoint"; this._status(); return; }
+      this.fetching = true; this._status();
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const ct = r.headers.get("content-type") || "";
+        let values;
+        if (ct.includes("json")) {
+          const j = await r.json();
+          values = j.data || j.values || j.result || j;
+          if (!Array.isArray(values)) throw new Error("no array in response");
+        } else {
+          const text = await r.text();
+          values = text.trim().split(/[\s,]+/).map(Number).filter(n => Number.isFinite(n));
+        }
+        // Normalize to Uint16Array in [0, 65535]; accept uint8 inputs and promote.
+        const max = values.reduce((m, v) => v > m ? v : m, 0);
+        const out = new Uint16Array(values.length);
+        if (max <= 255) { for (let i = 0; i < values.length; i++) out[i] = (values[i] << 8) | values[i]; }
+        else { for (let i = 0; i < values.length; i++) out[i] = values[i] & 0xffff; }
+        this.buf = out; this.bufLen = out.length; this.bufIdx = 0;
+        this.lastError = null; this.lastAt = Date.now();
+      } catch (e) {
+        this.lastError = (e && e.message) || "network";
+      } finally {
+        this.fetching = false; this._status();
+      }
+    },
+    float() {
+      if (this.mode === "pseudo") return Math.random();
+      if (this.mode === "csprng") {
+        const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967295;
+      }
+      // QRNG
+      if (this.buf && this.bufIdx < this.bufLen) {
+        const v = this.buf[this.bufIdx++] / 65535;
+        if (this.bufIdx > this.bufLen - 64 && !this.fetching) this.refill();
+        return v;
+      }
+      // Buffer empty: fall back to CSPRNG this call
+      const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967295;
+    },
+  };
+
+  const state = {
+    cols: 0, rows: 0, cell: 10,
+    grid: null, next: null,
+    running: false, speed: 12, gen: 0, quantum: false,
+    spUp: 0.75, spDown: 0.25, noise: 0.03,
+    pointer: { down: false, erase: false, lastX: -1, lastY: -1, hoverX: -1, hoverY: -1 },
+    place: null, // { rle, cells, w, h, rot }
+    undo: [],
+    history: [],
+    _accum: 0, _last: 0, _frames: 0, _fpsStamp: 0,
+  };
+
+  const PATTERNS = {
+    glider: { name: "Glider", rle: "bob$2bo$3o!", desc: "c/4 spaceship" },
+    blinker: { name: "Blinker", rle: "3o!", desc: "period 2" },
+    toad: { name: "Toad", rle: "3o$b3o!", desc: "period 2" },
+    pulsar: { name: "Pulsar", rle: "2b3o3b3o2$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o2$2b3o3b3o$o4bobo4bo$o4bobo4bo$o4bobo4bo2$2b3o3b3o!", desc: "period 3" },
+    pentomino: { name: "R-pentomino", rle: "b2o$2ob$bo!", desc: "settles ~1103" },
+    lwss: { name: "LWSS", rle: "bo2bo$o$o3bo$4o!", desc: "spaceship" },
+    gun: { name: "Gosper gun", rle: "24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4bobo$10bo5bo7bo$11bo3bo$12b2o!", desc: "p30 emitter" },
+    acorn: { name: "Acorn", rle: "bo$3bo$2o2b3o!", desc: "settles ~5206" },
+  };
+
+  // ---------- RLE ----------
+  function parseRLE(rle) {
+    const cells = [];
+    let x = 0, y = 0, num = "";
+    for (const ch of rle) {
+      if (ch >= "0" && ch <= "9") { num += ch; continue; }
+      const n = num ? parseInt(num, 10) : 1; num = "";
+      if (ch === "b") x += n;
+      else if (ch === "o") { for (let i = 0; i < n; i++) cells.push([x + i, y]); x += n; }
+      else if (ch === "$") { y += n; x = 0; }
+      else if (ch === "!") break;
+    }
+    let w = 0, h = 0;
+    for (const [cx, cy] of cells) { if (cx + 1 > w) w = cx + 1; if (cy + 1 > h) h = cy + 1; }
+    return { cells, w, h };
+  }
+  function rotate(p, times = 1) {
+    let { cells, w, h } = p;
+    for (let t = 0; t < ((times % 4) + 4) % 4; t++) {
+      cells = cells.map(([x, y]) => [h - 1 - y, x]);
+      [w, h] = [h, w];
+    }
+    return { cells, w, h };
+  }
+  function toRLE() {
+    const g = state.grid, c = state.cols, r = state.rows;
+    let minX = c, minY = r, maxX = -1, maxY = -1;
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) if (g[y*c+x] > 0.5) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    if (maxX < 0) return "!";
+    let out = "";
+    for (let y = minY; y <= maxY; y++) {
+      let run = "", lastCh = "", runN = 0;
+      for (let x = minX; x <= maxX; x++) {
+        const ch = g[y*c+x] > 0.5 ? "o" : "b";
+        if (ch === lastCh) runN++;
+        else { if (lastCh) run += (runN > 1 ? runN : "") + lastCh; lastCh = ch; runN = 1; }
+      }
+      if (lastCh === "o") run += (runN > 1 ? runN : "") + "o";
+      out += run + (y < maxY ? "$" : "");
+    }
+    return out + "!";
+  }
+
+  // ---------- grid ----------
+  function sizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    cv.width = Math.floor(w * dpr); cv.height = Math.floor(h * dpr);
+    cv.style.width = w + "px"; cv.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = Math.max(10, Math.floor(w / state.cell));
+    const rows = Math.max(10, Math.floor(h / state.cell));
+    if (cols !== state.cols || rows !== state.rows) {
+      const old = state.grid, oc = state.cols, or = state.rows;
+      state.grid = new Float32Array(cols * rows);
+      state.next = new Float32Array(cols * rows);
+      if (old) {
+        const dc = Math.min(cols, oc), dr = Math.min(rows, or);
+        for (let y = 0; y < dr; y++) for (let x = 0; x < dc; x++) state.grid[y*cols+x] = old[y*oc+x];
+      }
+      state.cols = cols; state.rows = rows;
+    }
+    draw();
+  }
+  function setCell(x, y, v) {
+    if (x < 0 || y < 0 || x >= state.cols || y >= state.rows) return;
+    state.grid[y * state.cols + x] = v;
+  }
+  function snapshot(reason) {
+    state.undo.push({ grid: new Float32Array(state.grid), gen: state.gen, reason });
+    if (state.undo.length > 10) state.undo.shift();
+    $("undoBtn").disabled = state.undo.length === 0;
+  }
+  function doUndo() {
+    const s = state.undo.pop(); if (!s) return;
+    if (s.grid.length !== state.grid.length) return;
+    state.grid.set(s.grid); state.gen = s.gen;
+    state.history.length = 0;
+    $("undoBtn").disabled = state.undo.length === 0;
+    draw(); toast("Undo");
+  }
+  function clearAll() { snapshot("clear"); state.grid.fill(0); state.gen = 0; state.history.length = 0; draw(); }
+  function randomize(p = 0.22) {
+    snapshot("random");
+    for (let i = 0; i < state.grid.length; i++) {
+      state.grid[i] = state.quantum ? RNG.float() * 0.6 + (RNG.float() < p ? 0.4 : 0) : (RNG.float() < p ? 1 : 0);
+    }
+    state.gen = 0; state.history.length = 0; draw();
+  }
+
+  // ---------- step ----------
+  function step() {
+    const g = state.grid, n = state.next, c = state.cols, r = state.rows;
+    const up = state.spUp, dn = state.spDown, noise = state.noise, quantum = state.quantum;
+    if (!quantum) {
+      for (let y = 0; y < r; y++) {
+        const ym = (y - 1 + r) % r, yp = (y + 1) % r;
+        for (let x = 0; x < c; x++) {
+          const xm = (x - 1 + c) % c, xp = (x + 1) % c;
+          const s = g[ym*c+xm] + g[ym*c+x] + g[ym*c+xp]
+                  + g[y*c+xm]             + g[y*c+xp]
+                  + g[yp*c+xm] + g[yp*c+x] + g[yp*c+xp];
+          const self = g[y*c+x];
+          const alive = self > 0.5;
+          n[y*c+x] = (alive && (s === 2 || s === 3)) || (!alive && s === 3) ? 1 : 0;
+        }
+      }
+    } else {
+      for (let y = 0; y < r; y++) {
+        const ym = (y - 1 + r) % r, yp = (y + 1) % r;
+        for (let x = 0; x < c; x++) {
+          const xm = (x - 1 + c) % c, xp = (x + 1) % c;
+          const s = g[ym*c+xm] + g[ym*c+x] + g[ym*c+xp]
+                  + g[y*c+xm]             + g[y*c+xp]
+                  + g[yp*c+xm] + g[yp*c+x] + g[yp*c+xp];
+          const self = g[y*c+x];
+          const birth = Math.exp(-((s - 3) ** 2) / 0.6);
+          const keep = Math.exp(-((s - 2.5) ** 2) / 0.8);
+          let p = self * keep + (1 - self) * birth;
+          if (noise) p += (RNG.float() - 0.5) * noise * 2;
+          if (p > up) p = 1;
+          else if (p < dn) p = 0;
+          else if (p < 0) p = 0;
+          else if (p > 1) p = 1;
+          n[y*c+x] = p;
+        }
+      }
+    }
+    [state.grid, state.next] = [state.next, state.grid];
+    state.gen++;
+  }
+
+  // ---------- draw ----------
+  function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+  function draw() {
+    const g = state.grid, c = state.cols, r = state.rows, cs = state.cell;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    const bg = cssVar("--surface-2") || "#eee";
+    const cellCol = cssVar("--cell") || "#111";
+    const quantumCol = cssVar("--quantum") || "#6c4cff";
+    const gridCol = cssVar("--grid") || "#ddd";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (cs >= 6) {
+      ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = 0; x <= c; x++) { ctx.moveTo(x * cs + 0.5, 0); ctx.lineTo(x * cs + 0.5, r * cs); }
+      for (let y = 0; y <= r; y++) { ctx.moveTo(0, y * cs + 0.5); ctx.lineTo(c * cs, y * cs + 0.5); }
+      ctx.stroke();
+    }
+
+    let pop = 0;
+    const pad = cs >= 6 ? 1 : 0;
+    for (let y = 0; y < r; y++) {
+      for (let x = 0; x < c; x++) {
+        const v = g[y*c+x];
+        if (v < 0.02) continue;
+        if (v > 0.5) pop++;
+        if (state.quantum && v < 0.98) {
+          ctx.fillStyle = quantumCol; ctx.globalAlpha = v;
+        } else {
+          ctx.fillStyle = cellCol; ctx.globalAlpha = 1;
+        }
+        ctx.fillRect(x * cs + pad, y * cs + pad, cs - pad * 2, cs - pad * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Placement preview
+    if (state.place) {
+      const { cells, w: pw, h: ph } = state.place;
+      const hx = state.pointer.hoverX, hy = state.pointer.hoverY;
+      if (hx >= 0) {
+        const ox = hx - (pw >> 1), oy = hy - (ph >> 1);
+        ctx.fillStyle = cssVar("--accent") || "#f00";
+        ctx.globalAlpha = 0.7;
+        for (const [px, py] of cells) {
+          const x = ox + px, y = oy + py;
+          if (x < 0 || y < 0 || x >= c || y >= r) continue;
+          ctx.fillRect(x * cs + pad, y * cs + pad, cs - pad * 2, cs - pad * 2);
+        }
+        ctx.globalAlpha = 0.15;
+        ctx.strokeStyle = cssVar("--accent") || "#f00"; ctx.lineWidth = 1;
+        ctx.strokeRect(ox * cs, oy * cs, pw * cs, ph * cs);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Hover cursor
+    if (!state.place && state.pointer.hoverX >= 0 && cs >= 6) {
+      ctx.strokeStyle = cssVar("--accent") || "#f00"; ctx.lineWidth = 1;
+      ctx.strokeRect(state.pointer.hoverX * cs + 0.5, state.pointer.hoverY * cs + 0.5, cs - 1, cs - 1);
+    }
+
+    $("genLbl").textContent = state.gen;
+    $("popLbl").textContent = pop;
+    $("modeLbl").textContent = state.quantum ? "quantum" : "classical";
+
+    // Sparkline
+    state.history.push(pop);
+    if (state.history.length > 120) state.history.shift();
+    if (state.history.length > 1) {
+      const max = Math.max(1, ...state.history);
+      const pts = state.history.map((v, i) => `${i},${22 - (v / max) * 20}`).join(" ");
+      $("sparkLine").setAttribute("points", pts);
+      $("spark").style.color = state.quantum ? quantumCol : cssVar("--accent");
+    } else {
+      $("sparkLine").setAttribute("points", "");
+    }
+  }
+
+  // ---------- loop ----------
+  function loop(t) {
+    requestAnimationFrame(loop);
+    if (!state._last) state._last = t;
+    const dt = t - state._last; state._last = t;
+    if (state.running) {
+      state._accum += dt;
+      const interval = 1000 / state.speed;
+      let budget = 4;
+      while (state._accum >= interval && budget-- > 0) { step(); state._accum -= interval; }
+      draw();
+    }
+    state._frames++;
+    if (t - state._fpsStamp > 500) {
+      $("fpsLbl").textContent = state.running ? `${state.speed}/s` : "paused";
+      state._frames = 0; state._fpsStamp = t;
+    }
+  }
+
+  // ---------- input ----------
+  function pointerPos(e) {
+    const rect = cv.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: Math.floor((p.clientX - rect.left) / state.cell), y: Math.floor((p.clientY - rect.top) / state.cell) };
+  }
+  function strokeFrom(e) {
+    const { x, y } = pointerPos(e);
+    const v = state.pointer.erase ? 0 : 1;
+    const lx = state.pointer.lastX, ly = state.pointer.lastY;
+    if (lx < 0) setCell(x, y, v);
+    else {
+      const dx = x - lx, dy = y - ly, steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+      for (let i = 0; i <= steps; i++) setCell(Math.round(lx + dx * i / steps), Math.round(ly + dy * i / steps), v);
+    }
+    state.pointer.lastX = x; state.pointer.lastY = y;
+    draw();
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    if (state.place) {
+      snapshot("place");
+      const { cells, w: pw, h: ph } = state.place;
+      const { x: hx, y: hy } = pointerPos(e);
+      const ox = hx - (pw >> 1), oy = hy - (ph >> 1);
+      for (const [px, py] of cells) setCell(ox + px, oy + py, 1);
+      state.place = null; wrap.classList.remove("placing");
+      for (const b of document.querySelectorAll(".patterns button")) b.setAttribute("aria-pressed", "false");
+      draw(); writeHash();
+      return;
+    }
+    cv.setPointerCapture(e.pointerId);
+    state.pointer.down = true; state.pointer.erase = e.shiftKey || e.button === 2; state.pointer.lastX = -1;
+    snapshot("draw");
+    strokeFrom(e); e.preventDefault();
+  });
+  cv.addEventListener("pointermove", (e) => {
+    const { x, y } = pointerPos(e);
+    state.pointer.hoverX = x; state.pointer.hoverY = y;
+    if (state.pointer.down) strokeFrom(e);
+    else if (state.place) draw();
+  });
+  cv.addEventListener("pointerleave", () => { state.pointer.hoverX = -1; state.pointer.hoverY = -1; if (state.place) draw(); });
+  cv.addEventListener("pointerup", () => { state.pointer.down = false; writeHash(); });
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // Wheel zoom
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -1 : 1;
+    const inp = $("cellSize");
+    inp.value = Math.max(3, Math.min(28, +inp.value + delta));
+    inp.dispatchEvent(new Event("input"));
+  }, { passive: false });
+
+  // Pinch zoom
+  let pinch = null;
+  cv.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), c: state.cell };
+    }
+  });
+  cv.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinch) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const next = Math.max(3, Math.min(28, Math.round(pinch.c * d / pinch.d)));
+      if (next !== state.cell) { state.cell = next; $("cellSize").value = next; $("cellSizeVal").textContent = next + "px"; sizeCanvas(); }
+    }
+  }, { passive: false });
+  cv.addEventListener("touchend", () => { pinch = null; });
+
+  // ---------- URL seed ----------
+  function writeHash() {
+    const rle = toRLE();
+    if (rle === "!") { history.replaceState(null, "", location.pathname); return; }
+    history.replaceState(null, "", "#seed=" + encodeURIComponent(rle));
+  }
+  function readHash() {
+    const m = location.hash.match(/#seed=([^&]+)/);
+    if (!m) return false;
+    try {
+      state.grid.fill(0);
+      const p = parseRLE(decodeURIComponent(m[1]));
+      const cx = state.cols >> 1, cy = state.rows >> 1;
+      const ox = cx - (p.w >> 1), oy = cy - (p.h >> 1);
+      for (const [x, y] of p.cells) setCell(ox + x, oy + y, 1);
+      state.gen = 0; state.history.length = 0;
+      return true;
+    } catch { return false; }
+  }
+
+  // ---------- UI ----------
+  function setPlay(v) {
+    state.running = v;
+    $("playBtn").setAttribute("aria-pressed", v ? "true" : "false");
+    $("playLbl").textContent = v ? "Pause" : "Play";
+    $("playIcon").setAttribute("d", v ? "M3 2 H5 V10 H3 Z M7 2 H9 V10 H7 Z" : "M3 2 L10 6 L3 10 Z");
+  }
+  function setQuantum(v) {
+    state.quantum = v;
+    $("quantumBtn").setAttribute("aria-pressed", v ? "true" : "false");
+    $("quantumPanel").hidden = !v;
+    draw();
+  }
+  $("playBtn").onclick = () => setPlay(!state.running);
+  $("stepBtn").onclick = () => { snapshot("step"); step(); draw(); };
+  $("undoBtn").onclick = doUndo;
+  $("clearBtn").onclick = () => { clearAll(); writeHash(); };
+  $("randBtn").onclick = () => { randomize(); writeHash(); };
+  $("quantumBtn").onclick = () => setQuantum(!state.quantum);
+
+  $("speed").oninput = (e) => { state.speed = +e.target.value; $("speedVal").textContent = state.speed + "/s"; };
+  $("cellSize").oninput = (e) => { state.cell = +e.target.value; $("cellSizeVal").textContent = state.cell + "px"; sizeCanvas(); };
+  for (const k of ["spUp", "spDown", "noise"]) {
+    $(k).oninput = (e) => { state[k] = +e.target.value; $(k + "Val").textContent = e.target.value; };
+  }
+
+  // Randomness source
+  RNG.onStatus = (s) => {
+    const row = $("qrngStatusRow"), lbl = $("qrngStatus");
+    row.hidden = !RNG.mode.startsWith("qrng") && RNG.mode !== "csprng";
+    if (row.hidden) return;
+    lbl.textContent = s.label;
+    lbl.style.color = s.tone === "warn" ? "var(--accent)" : s.tone === "good" ? "var(--good)" : s.tone === "wait" ? "var(--warn)" : "var(--ink-soft)";
+  };
+  $("rngMode").oninput = (e) => {
+    const v = e.target.value;
+    $("qrngCustomRow").hidden = v !== "qrng-custom";
+    try { localStorage.setItem("qonway.rng", v); } catch {}
+    if (v === "qrng-custom") {
+      RNG.set(v, $("qrngUrl").value.trim());
+    } else {
+      RNG.set(v);
+    }
+  };
+  $("qrngUrl").oninput = (e) => {
+    if ($("rngMode").value === "qrng-custom") { RNG.set("qrng-custom", e.target.value.trim()); try { localStorage.setItem("qonway.rngUrl", e.target.value.trim()); } catch {} }
+  };
+  try {
+    const savedMode = localStorage.getItem("qonway.rng");
+    const savedUrl = localStorage.getItem("qonway.rngUrl") || "";
+    if (savedUrl) $("qrngUrl").value = savedUrl;
+    if (savedMode) { $("rngMode").value = savedMode; $("rngMode").dispatchEvent(new Event("input")); }
+  } catch {}
+
+  // Pattern thumbnails
+  function thumbSVG(p) {
+    const { cells, w, h } = p;
+    const size = Math.min(10 / Math.max(w, 1), 8 / Math.max(h, 1), 3);
+    const g = cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" fill="currentColor">${g}</svg>`;
+  }
+  const pDiv = $("patterns");
+  const patternBtns = {};
+  for (const [key, p] of Object.entries(PATTERNS)) {
+    const parsed = parseRLE(p.rle);
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", "false");
+    b.title = `${p.name} — click, then click board to drop. R rotates.`;
+    b.innerHTML = `${thumbSVG(parsed)}<span class="name">${p.name}</span><span class="meta">${p.desc}</span>`;
+    b.onclick = () => {
+      for (const o of Object.values(patternBtns)) o.setAttribute("aria-pressed", "false");
+      if (state.place && state.place.src === key) {
+        state.place = null; wrap.classList.remove("placing"); draw(); return;
+      }
+      b.setAttribute("aria-pressed", "true");
+      state.place = { src: key, ...parsed, rot: 0 };
+      wrap.classList.add("placing");
+      $("ghost").firstChild && ($("ghost").innerHTML = `<b>${p.name}</b> · click to drop · <kbd>R</kbd> rotate · <kbd>Esc</kbd> cancel`);
+      draw();
+    };
+    pDiv.appendChild(b); patternBtns[key] = b;
+  }
+
+  // Theme
+  function applyTheme(t) {
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("qonway.theme", t || ""); } catch {}
+    $("themeLbl").textContent = t || "auto";
+    draw();
+  }
+  $("themeBtn").onclick = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : cur === "light" ? "" : "dark");
+  };
+  try { const t = localStorage.getItem("qonway.theme"); if (t) applyTheme(t); } catch {}
+
+  // Modal
+  const modal = $("modal");
+  function openModal(kind) {
+    modal.hidden = false;
+    if (kind === "share") {
+      $("modalTitle").textContent = "Share seed";
+      $("modalHint").textContent = "Anyone opening this link lands on the same seed.";
+      $("modalText").value = location.origin + location.pathname + "#seed=" + encodeURIComponent(toRLE());
+      $("modalPrimary").textContent = "Copy link";
+      $("modalPrimary").onclick = () => {
+        navigator.clipboard?.writeText($("modalText").value).then(() => toast("Copied"), () => { $("modalText").select(); toast("Select and copy"); });
+      };
+    } else {
+      $("modalTitle").textContent = "Import RLE";
+      $("modalHint").textContent = "Paste an RLE pattern. Headers (x = …) and # comments are stripped.";
+      $("modalText").value = "";
+      $("modalPrimary").textContent = "Place";
+      $("modalPrimary").onclick = () => {
+        const raw = $("modalText").value.split("\n").filter(l => l.trim() && !l.startsWith("#") && !l.startsWith("x")).join("");
+        try {
+          const p = parseRLE(raw);
+          if (p.cells.length === 0) throw new Error("empty");
+          snapshot("import");
+          const cx = state.cols >> 1, cy = state.rows >> 1;
+          const ox = cx - (p.w >> 1), oy = cy - (p.h >> 1);
+          for (const [x, y] of p.cells) setCell(ox + x, oy + y, 1);
+          draw(); writeHash(); toast("Placed"); modal.hidden = true;
+        } catch { toast("Invalid RLE"); }
+      };
+    }
+  }
+  // Embed copy
+  $("embedCopy").onclick = () => {
+    const base = (location.origin && !location.origin.includes("artifact") ? location.origin + location.pathname : "https://dnzengou.github.io/qonwaygameoflife/");
+    const hash = toRLE() === "!" ? "" : "#seed=" + encodeURIComponent(toRLE());
+    const snippet = `<iframe src="${base}${hash}" width="100%" height="520" style="border:1px solid #ddd;border-radius:10px" loading="lazy" title="Qonway — Quantum Game of Life"></iframe>`;
+    $("embedSnippet").textContent = snippet;
+    navigator.clipboard?.writeText(snippet).then(() => toast("Embed copied"), () => toast("Select and copy"));
+  };
+
+  $("shareBtn").onclick = () => { writeHash(); openModal("share"); };
+  $("importBtn").onclick = () => openModal("import");
+  $("modalCancel").onclick = () => modal.hidden = true;
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
+
+  // Toast
+  let toastT;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1400);
+  }
+
+  // Keys
+  addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea")) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
+    if (e.code === "Space") { e.preventDefault(); setPlay(!state.running); }
+    else if (e.key === "n" || e.key === "N") { snapshot("step"); step(); draw(); }
+    else if (e.key === "c" || e.key === "C") { clearAll(); writeHash(); }
+    else if (e.key === "r" || e.key === "R") {
+      if (state.place) { state.place = rotate(state.place, 1); state.place.src = state.place.src; draw(); return; }
+      randomize(); writeHash();
+    }
+    else if (e.key === "q" || e.key === "Q") setQuantum(!state.quantum);
+    else if (e.key === "3") set3D(!three.on);
+    else if (e.key === "?") showCompanion(0);
+    else if (e.key === "Escape") {
+      if (state.place) { state.place = null; wrap.classList.remove("placing"); for (const b of Object.values(patternBtns)) b.setAttribute("aria-pressed", "false"); draw(); }
+      else modal.hidden = true;
+    }
+  });
+
+  // Onboarding
+  const STEPS = [
+    { msg: "Welcome. Qonway runs Conway's Game of Life — and a quantum-inspired field — in your browser. Four quick steps.", next: "Start" },
+    { msg: "Drag on the board to draw. Shift-drag erases. You can also click a pattern on the right, then click the board to drop it.", next: "Next", before: () => { clearAll(); } },
+    { msg: "Press Play (or Space) to run. Speed and Cell size are in Tempo. Wheel or pinch zoom works on the board.", next: "Next", before: () => { setPlay(true); } },
+    { msg: "Turn on Quantum for a probability field — cells live on a spectrum, then collapse at the thresholds. Share copies a seed link; Undo rolls back the last big change.", next: "Next", before: () => { setPlay(false); setQuantum(true); randomize(0.3); } },
+    { msg: "Press 3 (or the 3D button) for a voxel view — drag to orbit, wheel to zoom. In quantum mode, cell height encodes probability.", next: "Try it", before: () => { setPlay(true); set3D(true); } },
+    { msg: "That's it. The section below the board lists where cellular automata like this actually earn their keep — CS, biology, cities, imaging, crypto, games, materials, quantum. Press ? to replay this.", next: "Done", final: true, before: () => { set3D(false); setPlay(false); } },
+  ];
+  let stepIdx = 0;
+  function showCompanion(i) {
+    stepIdx = i;
+    const c = $("companion"), s = STEPS[i];
+    c.hidden = false;
+    $("companionMsg").textContent = s.msg;
+    $("companionStep").textContent = `· ${i + 1}/${STEPS.length}`;
+    $("companionNext").textContent = s.next;
+    if (s.before) s.before();
+    draw();
+  }
+  $("companionNext").onclick = () => {
+    const s = STEPS[stepIdx];
+    if (s.final) { $("companion").hidden = true; try { localStorage.setItem("qonway.seen", "1"); } catch {} return; }
+    showCompanion(stepIdx + 1);
+  };
+  $("companionSkip").onclick = () => { $("companion").hidden = true; try { localStorage.setItem("qonway.seen", "1"); } catch {} };
+  $("companionClose").onclick = () => $("companion").hidden = true;
+  $("helpBtn").onclick = () => showCompanion(0);
+
+  // ---------- 3D view (Three.js) ----------
+  const three = { on: false, renderer: null, scene: null, camera: null, mesh: null, max: 0, dummy: null, cv: $("cv3d"), yaw: Math.PI * 0.2, pitch: 0.9, dist: 60, target: null, drag: null };
+  function build3D() {
+    if (typeof THREE === "undefined") { toast("3D library failed to load"); return false; }
+    if (three.renderer) return true;
+    const r = new THREE.WebGLRenderer({ canvas: three.cv, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const d1 = new THREE.DirectionalLight(0xffffff, 0.9); d1.position.set(10, 20, 10); scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xffffff, 0.3); d2.position.set(-10, 8, -6); scene.add(d2);
+    three.renderer = r; three.scene = scene; three.camera = camera;
+    three.target = new THREE.Vector3(0, 0, 0); three.dummy = new THREE.Object3D();
+    return true;
+  }
+  function ensure3DMesh() {
+    const n = state.cols * state.rows;
+    if (!three.mesh || three.max < n) {
+      if (three.mesh) three.scene.remove(three.mesh);
+      const geo = new THREE.BoxGeometry(0.9, 0.9, 0.9);
+      const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      three.mesh = new THREE.InstancedMesh(geo, mat, Math.max(n, 1));
+      three.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      three.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n, 1) * 3), 3);
+      three.scene.add(three.mesh);
+      three.max = Math.max(n, 1);
+    }
+  }
+  function size3D() {
+    if (!three.renderer) return;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    three.renderer.setSize(w, h, false);
+    three.camera.aspect = w / h; three.camera.updateProjectionMatrix();
+    three.dist = Math.max(state.cols, state.rows) * 1.2;
+  }
+  function paint3D() {
+    if (!three.on || !three.renderer) return;
+    ensure3DMesh();
+    const g = state.grid, c = state.cols, r = state.rows;
+    const cx = (c - 1) / 2, cz = (r - 1) / 2;
+    const cell = new THREE.Color(cssVar("--cell") || "#111");
+    const quantum = new THREE.Color(cssVar("--quantum") || "#6c4cff");
+    const bgCol = new THREE.Color(cssVar("--surface-2") || "#eee");
+    three.scene.background = bgCol;
+    let idx = 0, pop = 0;
+    for (let y = 0; y < r; y++) {
+      for (let x = 0; x < c; x++) {
+        const v = g[y*c+x];
+        if (v < 0.05) continue;
+        if (v > 0.5) pop++;
+        const height = state.quantum ? 0.3 + v * 1.7 : 1;
+        three.dummy.position.set(x - cx, height / 2, y - cz);
+        three.dummy.scale.set(0.85, height, 0.85);
+        three.dummy.updateMatrix();
+        three.mesh.setMatrixAt(idx, three.dummy.matrix);
+        const col = (state.quantum && v < 0.98) ? quantum.clone().lerp(cell, v) : cell;
+        three.mesh.setColorAt(idx, col);
+        idx++;
+      }
+    }
+    three.mesh.count = idx;
+    three.mesh.instanceMatrix.needsUpdate = true;
+    if (three.mesh.instanceColor) three.mesh.instanceColor.needsUpdate = true;
+    const sp = Math.sin(three.pitch), cp = Math.cos(three.pitch), sy = Math.sin(three.yaw), cy = Math.cos(three.yaw);
+    three.camera.position.set(three.dist * sp * sy, three.dist * cp, three.dist * sp * cy);
+    three.camera.lookAt(three.target);
+    three.renderer.render(three.scene, three.camera);
+    $("popLbl").textContent = pop;
+  }
+  function set3D(v) {
+    if (v && !build3D()) return;
+    three.on = v;
+    $("view3dBtn").setAttribute("aria-pressed", v ? "true" : "false");
+    wrap.classList.toggle("view3d", v);
+    if (v) { size3D(); paint3D(); } else { draw(); }
+  }
+  // 3D orbit
+  three.cv.addEventListener("pointerdown", (e) => {
+    three.drag = { x: e.clientX, y: e.clientY, yaw: three.yaw, pitch: three.pitch };
+    wrap.classList.add("dragging"); three.cv.setPointerCapture(e.pointerId);
+  });
+  three.cv.addEventListener("pointermove", (e) => {
+    if (!three.drag) return;
+    three.yaw = three.drag.yaw - (e.clientX - three.drag.x) * 0.01;
+    three.pitch = Math.max(0.05, Math.min(Math.PI / 2 - 0.05, three.drag.pitch - (e.clientY - three.drag.y) * 0.01));
+    paint3D();
+  });
+  three.cv.addEventListener("pointerup", () => { three.drag = null; wrap.classList.remove("dragging"); });
+  three.cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    three.dist = Math.max(10, Math.min(300, three.dist * (e.deltaY > 0 ? 1.1 : 0.9)));
+    paint3D();
+  }, { passive: false });
+  $("view3dBtn").onclick = () => set3D(!three.on);
+
+  // Extend the step loop with 3D repaint
+  const _origDraw = draw;
+  draw = function () { _origDraw(); if (three.on) paint3D(); };
+
+  // Boot
+  addEventListener("resize", () => { sizeCanvas(); size3D(); if (three.on) paint3D(); });
+  new ResizeObserver(sizeCanvas).observe(wrap);
+  sizeCanvas();
+  if (!readHash()) {
+    const p = parseRLE(PATTERNS.gun.rle);
+    const cx = state.cols >> 1, cy = state.rows >> 1;
+    const ox = cx - (p.w >> 1), oy = cy - (p.h >> 1);
+    for (const [x, y] of p.cells) setCell(ox + x, oy + y, 1);
+  }
+  draw();
+  requestAnimationFrame(loop);
+
+  let seen = false; try { seen = !!localStorage.getItem("qonway.seen"); } catch {}
+  if (!seen) setTimeout(() => showCompanion(0), 400);
+})();
+</script>
+</body>
+</html>

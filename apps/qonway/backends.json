@@ -1,0 +1,29 @@
+{
+  "$schema": "https://qonway.app/schemas/backends.v1.json",
+  "name": "Qonway backends",
+  "description": "Infrastructure-agnostic registry of quantum backends and randomness sources Qonway can route through. Clients read this at startup. Quantum compute backends run through a browser-side driver (direct REST call or a user-provided proxy); randomness sources ship with Qonway.",
+  "version": 1,
+  "randomness": [
+    { "id": "pseudo", "kind": "prng", "label": "Math.random", "inline": true, "quality": "pseudo", "latencyMs": 0 },
+    { "id": "csprng", "kind": "prng", "label": "crypto.getRandomValues", "inline": true, "quality": "cryptographic", "latencyMs": 0 },
+    { "id": "qrng-anu", "kind": "qrng", "label": "ANU QRNG", "endpoint": "https://qrng.anu.edu.au/API/jsonI.php?length=1024&type=uint16", "quality": "quantum-vacuum", "provider": "Australian National University", "corsNote": "Public; CORS may require a proxy depending on origin." },
+    { "id": "qrng-custom", "kind": "qrng", "label": "Bring your own", "quality": "quantum", "note": "Point at any JSON endpoint returning { data: number[] } or a plaintext list of integers." }
+  ],
+  "compute": [
+    { "id": "local.sim", "label": "Local simulator (in-browser)", "kind": "simulator", "status": "built-in", "capabilities": ["classical-gol", "quantum-field-gol"] },
+    { "id": "qiskit.ibm", "label": "IBM Quantum (Qiskit Runtime)", "kind": "quantum", "status": "pluggable", "docs": "https://docs.quantum.ibm.com/", "configKeys": ["IBM_TOKEN"] },
+    { "id": "braket.aws", "label": "Amazon Braket", "kind": "quantum", "status": "pluggable", "docs": "https://docs.aws.amazon.com/braket/", "configKeys": ["AWS_ACCESS_KEY", "AWS_SECRET_KEY", "AWS_REGION"] },
+    { "id": "azure.quantum", "label": "Azure Quantum", "kind": "quantum", "status": "pluggable", "docs": "https://learn.microsoft.com/azure/quantum/", "configKeys": ["AZURE_WORKSPACE", "AZURE_TOKEN"] },
+    { "id": "ionq.cloud", "label": "IonQ Cloud", "kind": "quantum", "status": "pluggable", "docs": "https://docs.ionq.com/", "configKeys": ["IONQ_TOKEN"] },
+    { "id": "pennylane.cloud", "label": "PennyLane", "kind": "quantum", "status": "pluggable", "docs": "https://pennylane.ai/", "configKeys": ["PENNYLANE_TOKEN"] }
+  ],
+  "contract": {
+    "randomness": {
+      "float()": "number in [0,1)",
+      "fillRate": "clients should size their buffer so UI never stalls — Qonway refills at <64 bits remaining"
+    },
+    "compute": {
+      "sample(circuit, shots) → Promise<Uint8Array>": "pluggable surface; local.sim satisfies it today, others are wire-protocol stubs."
+    }
+  }
+}

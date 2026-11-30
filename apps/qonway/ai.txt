@@ -1,0 +1,11 @@
+# ai.txt — policy for AI agents and crawlers
+# https://github.com/dnzengou/qonwaygameoflife
+
+User-Agent: *
+Allow: /
+Purpose: educational, interactive
+License: Apache-2.0
+Attribution-Required: no
+Content-Type: text/html, application/javascript
+Verifiable-Source: https://github.com/dnzengou/qonwaygameoflife
+Contact: https://github.com/dnzengou/qonwaygameoflife/issues
