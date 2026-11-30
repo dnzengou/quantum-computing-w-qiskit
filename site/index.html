@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programming a Quantum Computer with Qiskit — hands-on course + browser lab</title>
+<meta name="description" content="A hands-on course on quantum computing with Qiskit, paired with Qonway — a browser-native quantum Game of Life. Draw cells, watch emergence, then open the notebooks. Free, open source, Apache-2.0.">
+<meta name="keywords" content="quantum computing, Qiskit, course, tutorial, Conway, Game of Life, cellular automaton, superposition, Grover, Bernstein-Vazirani, portfolio optimization, QAOA">
+<link rel="canonical" href="https://dnzengou.github.io/quantum-computing-w-qiskit/">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Programming a Quantum Computer with Qiskit — hands-on course + browser lab">
+<meta property="og:description" content="Learn quantum computing with Qiskit through interactive notebooks and a browser-native quantum Game of Life.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dnzengou.github.io/quantum-computing-w-qiskit/">
+<meta property="og:image" content="https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="QC · Qiskit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/og-image.png">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="ai:purpose" content="Educational site for learning quantum computing with Qiskit; includes an interactive Conway-style quantum Game of Life.">
+<meta name="ai:capabilities" content="read course outline, open Qiskit notebooks on GitHub, launch an interactive quantum Game of Life, share seeds via URL hash">
+<meta name="ai:license" content="Apache-2.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff5a3c'/%3E%3Crect x='8' y='8' width='7' height='7' fill='white'/%3E%3Crect x='17' y='8' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='8' y='17' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='17' y='17' width='7' height='7' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://dnzengou.github.io/quantum-computing-w-qiskit/#org","name":"Programming a Quantum Computer with Qiskit","url":"https://dnzengou.github.io/quantum-computing-w-qiskit/","logo":"https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/og-image.png","sameAs":["https://github.com/dnzengou/quantum-computing-w-qiskit"]},
+ {"@type":"WebSite","@id":"https://dnzengou.github.io/quantum-computing-w-qiskit/#site","url":"https://dnzengou.github.io/quantum-computing-w-qiskit/","name":"QC · Qiskit","publisher":{"@id":"https://dnzengou.github.io/quantum-computing-w-qiskit/#org"},"inLanguage":"en"},
+ {"@type":"Course","name":"Programming a Quantum Computer with Qiskit","description":"Hands-on tour of quantum computing with Qiskit, paired with a browser-native quantum Game of Life.","provider":{"@id":"https://dnzengou.github.io/quantum-computing-w-qiskit/#org"},"educationalLevel":"Beginner to intermediate","inLanguage":"en","isAccessibleForFree":true,"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT4H"},"url":"https://dnzengou.github.io/quantum-computing-w-qiskit/learn/"},
+ {"@type":"WebApplication","name":"Qonway","alternateName":"Quantum Game of Life","description":"Browser-native Conway's Game of Life with a quantum-inspired probability-field mode.","url":"https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/","applicationCategory":"EducationalApplication","operatingSystem":"Any (web)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"What is this site?","acceptedAnswer":{"@type":"Answer","text":"A free, open-source course on quantum computing with Qiskit, paired with Qonway — a browser-native quantum Game of Life for building intuition about superposition, probability, and emergence."}},
+  {"@type":"Question","name":"Do I need to install anything?","acceptedAnswer":{"@type":"Answer","text":"No. Qonway runs entirely in the browser — no account, no install. The Qiskit notebooks open directly on GitHub, and can be run locally or on Google Colab."}},
+  {"@type":"Question","name":"Is it mobile-friendly?","acceptedAnswer":{"@type":"Answer","text":"Yes. The site and Qonway are mobile-first; touch targets are 44 pixels, patterns scroll horizontally, and the 3D voxel view lazy-loads only when you open it."}},
+  {"@type":"Question","name":"What is the quantum mode in Qonway?","acceptedAnswer":{"@type":"Answer","text":"Each cell holds a probability in [0,1]. The next step is a smooth bump around the Conway thresholds with configurable noise. Alpha encodes uncertainty; values collapse to 0 or 1 at the thresholds you set."}},
+  {"@type":"Question","name":"What is the license?","acceptedAnswer":{"@type":"Answer","text":"Apache-2.0. Source is on GitHub at dnzengou/quantum-computing-w-qiskit."}}
+ ]}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="./" aria-label="Home">
+      <span><span class="q">Q</span>C · Qiskit</span>
+      <small>Quantum Computing Course</small>
+    </a>
+    <nav aria-label="Primary">
+      <a href="./" aria-current="page">Home</a>
+      <a href="learn/">Learn</a>
+      <a class="cta" href="apps/qonway/">Launch Lab →</a>
+      <a class="hide-sm" href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <span class="eyebrow"><span class="dot"></span>Open · Apache-2.0</span>
+    <h1 id="heroTitle">Quantum computing, learned by <span class="q">playing</span>.</h1>
+    <p class="lede">A hands-on course on Qiskit, paired with <strong>Qonway</strong> — a browser-native quantum Game of Life. Draw cells, flip to quantum mode, watch emergence settle. Then open the notebooks and write the gates yourself.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="apps/qonway/">Launch the Quantum Lab →</a>
+      <a class="btn" href="learn/">Open the curriculum</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featuredTitle">
+    <div class="featured">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Interactive</span>
+        <h2 id="featuredTitle">Qonway — Quantum Game of Life, in your browser</h2>
+        <p>Zero install. Draw cells, drop named patterns (glider, pulsar, Gosper gun), toggle the quantum probability field, share a seed via URL. 3D voxel view lazy-loads on demand. Mobile-first: works with one thumb.</p>
+        <div class="cta-row" style="margin-top:14px">
+          <a class="btn primary" href="apps/qonway/">Open Qonway →</a>
+          <a class="btn ghost" href="https://github.com/dnzengou/evo-qonwaygameolife" target="_blank" rel="noopener">Upstream repo ↗</a>
+        </div>
+      </div>
+      <div class="preview" aria-hidden="true">
+        <svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="160" height="100" fill="var(--surface-2)"/>
+          <g fill="var(--ink)">
+            <rect x="24" y="24" width="4" height="4"/><rect x="28" y="28" width="4" height="4"/>
+            <rect x="20" y="32" width="4" height="4"/><rect x="24" y="32" width="4" height="4"/><rect x="28" y="32" width="4" height="4"/>
+            <rect x="80" y="40" width="4" height="4"/><rect x="84" y="40" width="4" height="4"/><rect x="80" y="44" width="4" height="4"/><rect x="84" y="44" width="4" height="4"/>
+            <rect x="120" y="60" width="4" height="4"/><rect x="124" y="60" width="4" height="4"/><rect x="128" y="60" width="4" height="4"/>
+          </g>
+          <g fill="var(--quantum)" opacity=".55">
+            <rect x="60" y="20" width="4" height="4"/><rect x="64" y="20" width="4" height="4"/><rect x="68" y="20" width="4" height="4"/>
+            <rect x="100" y="72" width="4" height="4"/><rect x="104" y="72" width="4" height="4"/>
+            <rect x="140" y="28" width="4" height="4" opacity=".4"/>
+            <rect x="40" y="76" width="4" height="4" opacity=".7"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tracksTitle">
+    <header>
+      <h2 id="tracksTitle">Two tracks, one goal</h2>
+      <p>Play first to build intuition, then write the circuits. Or jump straight to the notebooks — both work.</p>
+    </header>
+    <div class="card-grid">
+      <a class="card link" href="apps/qonway/">
+        <span class="tag quantum">Interactive</span>
+        <h3>Quantum Lab</h3>
+        <p>Qonway runs Conway's Game of Life and a quantum-inspired probability field in the browser. Great first stop for anyone who hasn't touched a circuit yet.</p>
+        <span class="meta">apps/qonway/ <span class="arrow">→</span></span>
+      </a>
+      <a class="card link" href="learn/">
+        <span class="tag">Notebooks</span>
+        <h3>Qiskit curriculum</h3>
+        <p>Four Jupyter notebooks: gate-by-gate fundamentals, Bernstein-Vazirani, Grover's search, portfolio optimization with QAOA.</p>
+        <span class="meta">4 notebooks <span class="arrow">→</span></span>
+      </a>
+      <a class="card link" href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener">
+        <span class="tag">Source</span>
+        <h3>Build &amp; contribute</h3>
+        <p>MIT-approved contributions welcome. One HTML file for the lab, four notebooks, a Pages workflow. No build step, no framework.</p>
+        <span class="meta">GitHub ↗ <span class="arrow">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="whyTitle">
+    <header>
+      <h2 id="whyTitle">Why pair the two?</h2>
+      <p>Game of Life is the shortest proof that simple local rules generate universal behavior. Quantum circuits are the same story with a probability twist — easier to internalize once you've watched a quantum glider wobble.</p>
+    </header>
+    <div class="card-grid">
+      <article class="card"><span class="tag">Intuition</span><h3>See probability move</h3><p>In quantum mode each cell is a value in [0,1]. Alpha on the canvas <em>is</em> the amplitude. Collapse happens at the thresholds you set — like a measurement.</p></article>
+      <article class="card"><span class="tag">Emergence</span><h3>Local rules → global order</h3><p>The Gosper gun, the pulsar, caves from noise — all from 3 rules on a grid. The same mechanic underpins traffic jams, epidemics, and crystal growth.</p></article>
+      <article class="card"><span class="tag">Transfer</span><h3>From cells to qubits</h3><p>Once a probability field feels normal, state vectors and Bloch spheres stop being mysterious. The notebooks pick up from there.</p></article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faqTitle">
+    <header>
+      <h2 id="faqTitle">Questions</h2>
+    </header>
+    <div class="faq">
+      <details open>
+        <summary>Do I need to install anything?</summary>
+        <p>No. Qonway runs in any modern browser. The Qiskit notebooks open on GitHub; to run them, clone the repo and <code>pip install qiskit</code>, or open them in Google Colab.</p>
+      </details>
+      <details>
+        <summary>What is the quantum mode in Qonway?</summary>
+        <p>Each cell holds a probability in [0,1]. The step rule is a smooth bump around Conway's survival and birth thresholds, with configurable noise. Values above Collapse ↑ snap to 1; below Collapse ↓ snap to 0 — the measurement edges.</p>
+      </details>
+      <details>
+        <summary>Is this a full Qiskit course?</summary>
+        <p>It's a hands-on primer, not a semester. Four notebooks cover gate basics, Bernstein-Vazirani, Grover, and a QAOA portfolio-optimization applied example. Qonway builds intuition for the probability side before you touch a gate.</p>
+      </details>
+      <details>
+        <summary>Can I embed or remix it?</summary>
+        <p>Yes. Apache-2.0. Deep-link to a seed with <code>#seed=&lt;RLE&gt;</code> in the Qonway URL. Fork on GitHub to add your own patterns or back the compute surface with a real provider (the registry lives at <code>apps/qonway/backends.json</code>).</p>
+      </details>
+      <details>
+        <summary>Is it mobile-friendly?</summary>
+        <p>Yes. Mobile-first — the board is the hero on narrow screens, touch targets are 44px, patterns scroll horizontally, the 3D voxel view lazy-loads only when you tap it. Native share sheet on iOS and Android.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="bar container">
+    <div class="colophon">
+      <b>QC · Qiskit</b>
+      A free, open-source primer on quantum computing with Qiskit, paired with an interactive quantum Game of Life.
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <ul>
+        <li><a href="learn/">Curriculum</a></li>
+        <li><a href="apps/qonway/">Quantum Lab</a></li>
+        <li><a href="learn/#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Source</h4>
+      <ul>
+        <li><a href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener">Course repo ↗</a></li>
+        <li><a href="https://github.com/dnzengou/evo-qonwaygameolife" target="_blank" rel="noopener">Qonway upstream ↗</a></li>
+        <li><a href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Agents</h4>
+      <ul>
+        <li><a href="llms.txt">llms.txt</a></li>
+        <li><a href="sitemap.xml">sitemap.xml</a></li>
+        <li><a href="apps/qonway/backends.json">backends.json</a></li>
+      </ul>
+    </div>
+    <div class="legal">
+      <span>Apache-2.0</span>
+      <span>Qonway originally built at Qiskit Camp Madrid 2019</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Tiny theme toggle, matches Qonway's localStorage key
+  try { const t = localStorage.getItem("qonway.theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch {}
+</script>
+</body>
+</html>

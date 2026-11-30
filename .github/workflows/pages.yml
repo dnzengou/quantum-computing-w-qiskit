@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/qonway/**"
+      - "site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -28,8 +29,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Package site
         run: |
-          mkdir -p _site
-          cp -r apps/qonway/. _site/
+          mkdir -p _site/apps/qonway
+          cp -r site/. _site/
+          cp -r apps/qonway/. _site/apps/qonway/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

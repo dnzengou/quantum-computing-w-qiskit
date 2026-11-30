@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curriculum · Programming a Quantum Computer with Qiskit</title>
+<meta name="description" content="Four hands-on Qiskit notebooks: gate-by-gate fundamentals, Bernstein-Vazirani, Grover's search, and portfolio optimization with QAOA. Free, open source.">
+<link rel="canonical" href="https://dnzengou.github.io/quantum-computing-w-qiskit/learn/">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Curriculum · Programming a Quantum Computer with Qiskit">
+<meta property="og:description" content="Four hands-on Qiskit notebooks covering gate fundamentals, Bernstein-Vazirani, Grover, and QAOA portfolio optimization.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dnzengou.github.io/quantum-computing-w-qiskit/learn/">
+<meta property="og:image" content="https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/og-image.png">
+<meta property="og:site_name" content="QC · Qiskit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/og-image.png">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff5a3c'/%3E%3Crect x='8' y='8' width='7' height='7' fill='white'/%3E%3Crect x='17' y='8' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='8' y='17' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='17' y='17' width='7' height='7' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Course","name":"Programming a Quantum Computer with Qiskit","description":"Four hands-on Jupyter notebooks for learning quantum computing with Qiskit.","provider":{"@type":"Organization","name":"Programming a Quantum Computer with Qiskit","url":"https://dnzengou.github.io/quantum-computing-w-qiskit/"},"url":"https://dnzengou.github.io/quantum-computing-w-qiskit/learn/","inLanguage":"en","isAccessibleForFree":true,"educationalLevel":"Beginner to intermediate","teaches":["Qubits and Bloch sphere","Single- and multi-qubit gates","Bernstein-Vazirani algorithm","Grover's search","Portfolio optimization with QAOA"],"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT4H"},"syllabusSections":[
+  {"@type":"Syllabus","name":"Quantum operations — summary","description":"Overview of the operations, measurements, and simulators in Qiskit.","position":1},
+  {"@type":"Syllabus","name":"Gate-by-gate walkthrough","description":"Programming a quantum computer with the Qiskit IBM SDK — the long-form notebook.","position":2},
+  {"@type":"Syllabus","name":"Grover's search","description":"Amplitude amplification on a small oracle.","position":3},
+  {"@type":"Syllabus","name":"Portfolio optimization with QAOA","description":"Applying the Quantum Approximate Optimization Algorithm to a toy portfolio.","position":4}
+ ]},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"How do I run the notebooks?","acceptedAnswer":{"@type":"Answer","text":"Three options: open them on GitHub in read mode, run them locally with `pip install qiskit jupyter` and `jupyter notebook`, or open them in Google Colab for a zero-install run."}},
+  {"@type":"Question","name":"Which Qiskit version?","acceptedAnswer":{"@type":"Answer","text":"Qiskit 1.x. Older notebooks may reference the pre-1.0 API; the modern replacement for any deprecated call is noted on the first run."}},
+  {"@type":"Question","name":"Do I need an IBM Quantum account?","acceptedAnswer":{"@type":"Answer","text":"No for the first three notebooks — they run on the local simulator. The QAOA notebook can target a real backend if you add your IBM Quantum token, but the simulator is the default."}}
+ ]}
+]}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="../" aria-label="Home">
+      <span><span class="q">Q</span>C · Qiskit</span>
+      <small>Quantum Computing Course</small>
+    </a>
+    <nav aria-label="Primary">
+      <a href="../">Home</a>
+      <a href="./" aria-current="page">Learn</a>
+      <a class="cta" href="../apps/qonway/">Launch Lab →</a>
+      <a class="hide-sm" href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero" aria-labelledby="learnTitle">
+    <span class="eyebrow"><span class="dot"></span>4 notebooks · ~4 hours</span>
+    <h1 id="learnTitle">Curriculum</h1>
+    <p class="lede">Four Jupyter notebooks, written to be run. The gate-by-gate walkthrough is the backbone; Grover and the portfolio-optimization notebooks show the machinery doing real work. Each notebook opens on GitHub and runs locally or in Colab.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="../apps/qonway/">Play with Qonway first →</a>
+      <a class="btn" href="https://github.com/dnzengou/quantum-computing-w-qiskit/tree/main/notebooks" target="_blank" rel="noopener">Browse on GitHub ↗</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="notebooksTitle">
+    <header>
+      <h2 id="notebooksTitle">The notebooks</h2>
+      <p>Open any one on GitHub, or clone the repo and run them locally.</p>
+    </header>
+    <div class="lesson-list">
+      <a class="lesson" href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/3_summary_of_quantum_operations.ipynb" target="_blank" rel="noopener">
+        <span class="n">01</span>
+        <div class="body">
+          <h3>Summary of quantum operations</h3>
+          <p>Gates, measurements, simulators. The shortest path to a working circuit — start here if you want the lay of the land.</p>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+      <a class="lesson" href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/Programming_a_Quantum_Computer_with_Qiskit_IBM_SDK.ipynb" target="_blank" rel="noopener">
+        <span class="n">02</span>
+        <div class="body">
+          <h3>Programming a Quantum Computer with Qiskit</h3>
+          <p>The long-form walkthrough: qubits, Bloch sphere, H / X / Z / CNOT, Bell states, Bernstein-Vazirani end-to-end on the IBM SDK.</p>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+      <a class="lesson" href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/01_grover.ipynb" target="_blank" rel="noopener">
+        <span class="n">03</span>
+        <div class="body">
+          <h3>Grover's search</h3>
+          <p>Amplitude amplification on a small oracle. Why √N instead of N — and what that looks like on a real simulator.</p>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+      <a class="lesson" href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/01_portfolio_optimization.ipynb" target="_blank" rel="noopener">
+        <span class="n">04</span>
+        <div class="body">
+          <h3>Portfolio optimization with QAOA</h3>
+          <p>An applied example — mapping a portfolio-selection problem to a QUBO and running the Quantum Approximate Optimization Algorithm.</p>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="runTitle">
+    <header>
+      <h2 id="runTitle">How to run them</h2>
+    </header>
+    <div class="card-grid">
+      <article class="card">
+        <span class="tag">Zero install</span>
+        <h3>Open in Google Colab</h3>
+        <p>Replace <code>github.com</code> with <code>colab.research.google.com/github</code> in any notebook URL. Colab provides free CPU; no IBM account needed for the simulator.</p>
+      </article>
+      <article class="card">
+        <span class="tag">Local</span>
+        <h3>Jupyter on your machine</h3>
+        <p><code>git clone</code>, <code>pip install qiskit qiskit-aer qiskit-algorithms jupyter matplotlib pylatexenc</code>, <code>jupyter notebook</code>. Works offline.</p>
+      </article>
+      <article class="card">
+        <span class="tag">Hardware</span>
+        <h3>IBM Quantum (optional)</h3>
+        <p>For a real backend, create a free IBM Quantum account, save your token with <code>QiskitRuntimeService.save_account()</code>, and swap the simulator for a real device in the QAOA notebook.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faqTitle">
+    <header>
+      <h2 id="faqTitle">Questions</h2>
+    </header>
+    <div class="faq">
+      <details open>
+        <summary>Which Qiskit version do these notebooks target?</summary>
+        <p>Qiskit 1.x. A few cells may reference legacy APIs from the 0.x line; the modern replacement is noted inline on first run.</p>
+      </details>
+      <details>
+        <summary>Do I need an IBM Quantum account?</summary>
+        <p>No for the first three notebooks — they run on the local simulator. The portfolio-optimization notebook can target a real IBM backend, but the simulator is the default.</p>
+      </details>
+      <details>
+        <summary>Can I use these notebooks for a workshop?</summary>
+        <p>Yes. Apache-2.0. A light touch of attribution (link back to the repo) is appreciated but not required.</p>
+      </details>
+      <details>
+        <summary>Where does Qonway fit in?</summary>
+        <p>As a pre-notebook warm-up. Watching probability move on a 2D grid makes amplitudes on the Bloch sphere less foreign. <a href="../apps/qonway/">Open the lab →</a></p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="bar container">
+    <div class="colophon">
+      <b>QC · Qiskit</b>
+      A free, open-source primer on quantum computing with Qiskit, paired with an interactive quantum Game of Life.
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <ul>
+        <li><a href="./">Curriculum</a></li>
+        <li><a href="../apps/qonway/">Quantum Lab</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Source</h4>
+      <ul>
+        <li><a href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener">Course repo ↗</a></li>
+        <li><a href="https://github.com/dnzengou/evo-qonwaygameolife" target="_blank" rel="noopener">Qonway upstream ↗</a></li>
+        <li><a href="https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/LICENSE" target="_blank" rel="noopener">License</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Agents</h4>
+      <ul>
+        <li><a href="../llms.txt">llms.txt</a></li>
+        <li><a href="../sitemap.xml">sitemap.xml</a></li>
+        <li><a href="../apps/qonway/backends.json">backends.json</a></li>
+      </ul>
+    </div>
+    <div class="legal">
+      <span>Apache-2.0</span>
+      <span>Qonway originally built at Qiskit Camp Madrid 2019</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  try { const t = localStorage.getItem("qonway.theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch {}
+</script>
+</body>
+</html>

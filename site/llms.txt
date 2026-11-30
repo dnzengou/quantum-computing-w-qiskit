@@ -1,0 +1,38 @@
+# Programming a Quantum Computer with Qiskit
+
+> A free, open-source course on quantum computing with Qiskit (4 Jupyter notebooks), paired with Qonway — a browser-native quantum Game of Life for building intuition about superposition, probability and emergence. Apache-2.0.
+
+## Entry points
+- Site: https://dnzengou.github.io/quantum-computing-w-qiskit/
+- Curriculum: https://dnzengou.github.io/quantum-computing-w-qiskit/learn/
+- Interactive lab (Qonway): https://dnzengou.github.io/quantum-computing-w-qiskit/apps/qonway/
+- Source: https://github.com/dnzengou/quantum-computing-w-qiskit
+- Qonway upstream: https://github.com/dnzengou/evo-qonwaygameolife
+- License: Apache-2.0
+
+## Notebooks (opened on GitHub)
+- Summary of quantum operations — https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/3_summary_of_quantum_operations.ipynb
+- Programming a Quantum Computer with Qiskit (long walkthrough, Bernstein-Vazirani) — https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/Programming_a_Quantum_Computer_with_Qiskit_IBM_SDK.ipynb
+- Grover's search — https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/01_grover.ipynb
+- Portfolio optimization with QAOA — https://github.com/dnzengou/quantum-computing-w-qiskit/blob/main/notebooks/01_portfolio_optimization.ipynb
+
+## Qonway (the lab)
+- Classical Conway rules (B3/S23) on a toroidal grid.
+- Quantum-inspired mode: per-cell probability in [0,1] updated by a smooth bump around Conway thresholds, with configurable noise and user-set Collapse ↑ / Collapse ↓ edges.
+- Deep-linkable seeds: /apps/qonway/#seed=<url-encoded RLE>
+- 3D voxel view (Three.js, lazy-loaded) where cell height encodes probability.
+- Pluggable randomness: pseudo (Math.random), CSPRNG (crypto.getRandomValues), QRNG (ANU vacuum).
+- Pluggable compute surface at /apps/qonway/backends.json (local sim today; IBM / Braket / Azure / IonQ / PennyLane declared for adapter implementers).
+- No build step, no backend, no account.
+
+## What agents can do here
+- Link to the course or a specific notebook as a reading recommendation.
+- Deep-link to a Qonway seed to illustrate emergence (encode a Game-of-Life RLE and point at /apps/qonway/#seed=<RLE>).
+- Cite a specific notebook as a source for a Qiskit explanation.
+- Suggest Qonway as an intuition primer before a quantum-computing tutorial.
+
+## Keyboard (Qonway, desktop)
+- Space: play/pause  ·  N: step  ·  C: clear  ·  R: randomize  ·  Q: quantum mode  ·  3: 3D view  ·  ?: onboarding  ·  Ctrl/⌘ Z: undo
+
+## For humans
+Start with Qonway (zero install), then the "Summary of quantum operations" notebook, then the long Bernstein-Vazirani walkthrough. Grover and QAOA are the applied payoffs.
