@@ -3,9 +3,9 @@
 > A browser-native Conway's Game of Life with a quantum-inspired probability-field variant. Zero install. Originally built at Qiskit Camp Madrid 2019; modernized for the web.
 
 ## Entry points
-- App: /web/index.html
-- Backends registry: /web/backends.json
-- Source: https://github.com/dnzengou/qonwaygameoflife (new work: https://github.com/dnzengou/evo-qonwaygameolife)
+- App: /index.html
+- Backends registry: /backends.json
+- Source: https://github.com/dnzengou/quantum-computing-w-qiskit (upstream: https://github.com/dnzengou/evo-qonwaygameolife)
 - License: Apache-2.0
 
 ## What agents can do here
@@ -13,9 +13,9 @@
 - Place an RLE pattern via URL hash: `#seed=<url-encoded RLE body>` (no header, no comments).
 - Toggle classical vs quantum-inspired mode. Classical implements B3/S23 on a toroidal grid. Quantum mode holds per-cell probability in [0,1] updated by a smooth bump around the Conway thresholds; collapse edges are controlled by Collapse ↑ / Collapse ↓.
 - Toggle a 3D voxel view (Three.js) where cell height = probability.
-- Swap the randomness source at runtime (Math.random / crypto.getRandomValues / ANU QRNG / custom endpoint).
+- Swap the randomness source at runtime (Math.random / crypto.getRandomValues / ANU QRNG).
 - Deep-link to a seed; the page re-encodes the current board to RLE on every edit.
-- Copy an iframe embed snippet carrying the live seed.
+- Share a seed via the native share sheet on mobile, or copy the link.
 
 ## Infrastructure contract
 Qonway separates rules from randomness from compute:
