@@ -16,13 +16,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="og-image.png">
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e12" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ff5a3c'/%3E%3Crect x='8' y='8' width='7' height='7' fill='white'/%3E%3Crect x='17' y='8' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='8' y='17' width='7' height='7' fill='white' opacity='.5'/%3E%3Crect x='17' y='17' width='7' height='7' fill='white'/%3E%3C/svg%3E">
 <meta name="ai:purpose" content="Interactive Conway's Game of Life with a quantum-inspired probability-field variant. Educational and exploratory.">
 <meta name="ai:capabilities" content="draw, erase, step, play, pause, randomize, drop named patterns, rotate pattern, undo, classical/quantum switch, wheel/pinch zoom, RLE import/export, share seed URL">
 <meta name="ai:license" content="Apache-2.0">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebApplication","name":"Qonway","alternateName":"Quantum Game of Life","description":"A browser-native Conway's Game of Life with a quantum-inspired probability-field mode.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web)","browserRequirements":"Modern browser with Canvas and ES2020.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"featureList":["Classical Conway rules","Quantum-inspired probability field","Click-to-drop pattern library","Rotate pattern before placing","Undo / redo","Wheel and pinch zoom","RLE import and export","Shareable seed URL","Light and dark themes"]},
- {"@type":"SoftwareSourceCode","name":"Qonway","codeRepository":"https://github.com/dnzengou/qonwaygameoflife","programmingLanguage":["JavaScript","HTML","Python"],"license":"https://www.apache.org/licenses/LICENSE-2.0"},
+ {"@type":"SoftwareSourceCode","name":"Qonway","codeRepository":"https://github.com/dnzengou/quantum-computing-w-qiskit","programmingLanguage":["JavaScript","HTML"],"license":"https://www.apache.org/licenses/LICENSE-2.0"},
  {"@type":"FAQPage","mainEntity":[
   {"@type":"Question","name":"What is Qonway?","acceptedAnswer":{"@type":"Answer","text":"A browser-native Conway's Game of Life with a quantum-inspired probability-field mode, originally built at Qiskit Camp Madrid 2019."}},
   {"@type":"Question","name":"What is the quantum mode?","acceptedAnswer":{"@type":"Answer","text":"Each cell holds a probability in [0,1]. The next step is a smooth bump around the Conway thresholds with configurable noise. Alpha encodes uncertainty."}},
@@ -74,9 +77,12 @@ html, body { height: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--sans); font-size: 14px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
 }
+@media (min-width: 720px) { body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
 kbd { font-family: var(--mono); font-size: 10px; background: var(--surface-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; color: var(--ink); }
 
@@ -116,9 +122,9 @@ kbd { font-family: var(--mono); font-size: 10px; background: var(--surface-2); b
 .companion .close:hover { color: var(--ink); }
 .companion .step { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); letter-spacing: 0.1em; }
 
-/* Stage layout */
+/* Stage layout — desktop two-up, mobile board-first */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: stretch; }
-@media (max-width: 880px) { .stage { grid-template-columns: 1fr; } }
+@media (max-width: 880px) { .stage { grid-template-columns: 1fr; gap: 10px; } }
 
 /* Board card */
 .board {
@@ -129,10 +135,12 @@ kbd { font-family: var(--mono); font-size: 10px; background: var(--surface-2); b
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   padding: 8px 10px; background: var(--surface);
 }
-.board header { border-bottom: 1px solid var(--line); }
+.board header { border-bottom: 1px solid var(--line); overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.board header::-webkit-scrollbar { display: none; }
+@media (min-width: 720px) { .board header { flex-wrap: wrap; overflow-x: visible; } }
 .board footer { border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
-.canvasWrap { position: relative; background: var(--surface-2); min-height: 420px; }
-@media (max-width: 880px) { .canvasWrap { min-height: 360px; } }
+.canvasWrap { position: relative; background: var(--surface-2); min-height: 460px; }
+@media (max-width: 880px) { .canvasWrap { min-height: min(68vh, 560px); } }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .canvasWrap.placing canvas { cursor: copy; }
 .canvasWrap .ghost {
@@ -145,10 +153,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 /* Toolbar pills */
 .pill {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 999px;
+  padding: 8px 12px; border-radius: 999px; min-height: 36px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  font: inherit; cursor: pointer; font-size: 12px;
+  font: inherit; cursor: pointer; font-size: 13px; white-space: nowrap;
+  -webkit-user-select: none; user-select: none;
 }
+@media (max-width: 720px) { .pill { padding: 10px 14px; min-height: 44px; font-size: 13px; } .iconbtn { min-height: 40px; padding: 8px 12px; } }
 .pill[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 .pill.quantum[aria-pressed="true"] { background: var(--quantum-soft); border-color: var(--quantum); color: var(--quantum); }
 .pill:hover { border-color: var(--line-strong); }
@@ -170,6 +180,13 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   padding: 12px;
 }
 .panel h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); font-family: var(--mono); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+@media (max-width: 720px) {
+  .panel { padding: 10px 12px; }
+  .panel .row { gap: 10px; }
+  .panel label { min-width: 68px; font-size: 13px; }
+  .panel input[type="range"] { height: 32px; }
+  .side .keys-panel { display: none; }
+}
 .panel h3 .tag { background: var(--quantum-soft); color: var(--quantum); padding: 2px 6px; border-radius: 4px; font-size: 9px; }
 .panel .row { display: flex; align-items: center; gap: 8px; }
 .panel .row + .row { margin-top: 8px; }
@@ -178,6 +195,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 .panel .val { font-family: var(--mono); font-size: 11px; min-width: 40px; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
 .patterns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+@media (max-width: 720px) { .patterns { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 4px; scrollbar-width: none; } .patterns::-webkit-scrollbar { display: none; } .patterns button { flex: 0 0 128px; scroll-snap-align: start; } }
 .patterns button {
   padding: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   border-radius: var(--radius-sm); font: inherit; cursor: pointer; text-align: left;
@@ -233,17 +251,18 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 .app-card p { margin: 0; color: var(--ink-soft); font-size: 13px; }
 .app-card .where { margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--ink-faint); border-top: 1px dashed var(--line); padding-top: 6px; }
 
-/* Embed snippet */
-.embed { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 10px; }
-.embed h3 { font-family: var(--display); font-size: 16px; }
-.embed p { margin: 0; color: var(--ink-soft); max-width: 72ch; font-size: 13px; }
-.embed .snippet { position: relative; }
-.embed pre { margin: 0; padding: 12px 56px 12px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: 11px; color: var(--ink); overflow-x: auto; }
-.embed .copyBtn { position: absolute; top: 6px; right: 6px; }
+/* Mobile tweaks for applications section */
+@media (max-width: 720px) {
+  .apps-grid { grid-template-columns: 1fr; }
+  .apps-intro { padding: 14px 16px; }
+  .apps-intro h2 { font-size: 18px; }
+  .app-card { padding: 12px; }
+  .app-card h4 { font-size: 14px; }
+  .app-card p { font-size: 12.5px; }
+}
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 </head>
 <body>
 
@@ -256,7 +275,7 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
     <span class="spacer"></span>
     <button class="iconbtn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme (system / light / dark)">◐ <span id="themeLbl">auto</span></button>
     <button class="iconbtn" id="helpBtn" aria-label="Show onboarding">Guide</button>
-    <a class="iconbtn" href="https://github.com/dnzengou/qonwaygameoflife" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="iconbtn" href="https://github.com/dnzengou/quantum-computing-w-qiskit" target="_blank" rel="noopener" aria-label="View source on GitHub">GitHub ↗</a>
   </header>
 
   <section class="companion" id="companion" hidden aria-live="polite">
@@ -317,25 +336,21 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
         <div class="row"><label for="noise">Noise</label><input id="noise" type="range" min="0" max="0.2" step="0.005" value="0.03"><span class="val" id="noiseVal">0.03</span></div>
         <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
           <label for="rngMode">Randomness</label>
-          <select id="rngMode" style="flex:1;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-family:var(--mono)">
+          <select id="rngMode" style="flex:1;font:inherit;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-family:var(--mono);min-height:36px">
             <option value="pseudo">Pseudo (Math.random)</option>
             <option value="csprng">CSPRNG (crypto)</option>
             <option value="qrng-anu">QRNG · ANU (quantum vacuum)</option>
-            <option value="qrng-custom">QRNG · custom endpoint</option>
           </select>
         </div>
         <div class="row" id="qrngStatusRow" hidden style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">
           <span id="qrngStatus">idle</span>
-        </div>
-        <div class="row" id="qrngCustomRow" hidden>
-          <input id="qrngUrl" placeholder="https://your-qrng-endpoint/bytes" style="flex:1;font:inherit;font-size:11px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-family:var(--mono)">
         </div>
       </div>
       <div class="panel">
         <h3>Patterns <span style="font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-left:auto;text-transform:none;letter-spacing:0">click, then drop</span></h3>
         <div class="patterns" id="patterns"></div>
       </div>
-      <div class="panel">
+      <div class="panel keys-panel">
         <h3>Keys</h3>
         <div class="keys">
           <div class="r"><span>Play / pause</span><kbd>Space</kbd></div>
@@ -353,26 +368,15 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   <section class="apps" aria-labelledby="appsTitle">
     <div class="apps-intro">
       <h2 id="appsTitle">Where this ends up in the real world</h2>
-      <p>Conway's Game of Life looks like a toy, and it is — but the cellular-automaton machinery underneath is a serious modeling tool. A few places you'll find it, or close cousins of it, doing paid work.</p>
+      <p>Game of Life looks like a toy. The cellular-automaton machinery underneath is a serious modeling tool — six places it earns its keep.</p>
     </div>
     <div class="apps-grid">
-      <article class="app-card"><span class="tag">Computer science</span><h4>Universal computation</h4><p>Life is Turing-complete. People have built logic gates, counters, and even a working Life machine inside Life. It's the shortest demo that emergent rules can carry any computation at all.</p><span class="where">Used in — teaching, complexity research</span></article>
-      <article class="app-card"><span class="tag">Biology · ecology</span><h4>Population &amp; disease spread</h4><p>Cellular-automaton (CA) models drop the "cell = organism / patient / tree" metaphor straight onto a grid to study growth fronts, extinction, forest fires, and how a contagion moves through a susceptible population.</p><span class="where">Used in — epidemic modeling, conservation</span></article>
-      <article class="app-card"><span class="tag">Urban &amp; traffic</span><h4>City growth &amp; traffic flow</h4><p>SLEUTH and similar CAs simulate how a city sprawls year by year; Nagel–Schreckenberg models highway traffic with the same lattice-update trick, including phantom jams.</p><span class="where">Used in — city planning, DOT simulation</span></article>
-      <article class="app-card"><span class="tag">Materials</span><h4>Crystal &amp; snowflake growth</h4><p>Dendritic growth, grain boundaries, and recrystallization are routinely modeled with CAs — each cell is a bit of metal or a water molecule picking its state from its neighbors' state.</p><span class="where">Used in — metallurgy, climate models</span></article>
-      <article class="app-card"><span class="tag">Imaging</span><h4>Noise reduction &amp; segmentation</h4><p>Simple two-state CAs are a cheap denoiser for binary images and a surprisingly good starting point for region-growing in medical imaging; the rules act as a local majority filter.</p><span class="where">Used in — MRI, satellite imagery</span></article>
-      <article class="app-card"><span class="tag">Cryptography</span><h4>Pseudo-random generators</h4><p>Elementary CA Rule 30 is one of the generators behind the random numbers in Mathematica. CA-based ciphers and hash constructions use the same unpredictable mixing.</p><span class="where">Used in — PRNGs, stream ciphers</span></article>
-      <article class="app-card"><span class="tag">Games · PCG</span><h4>Cave &amp; terrain generation</h4><p>A 4-5 rule run three times turns random noise into believable cave systems. It's one of the most-used tricks in roguelike and sandbox procedural generation.</p><span class="where">Used in — Minecraft-era level gen</span></article>
-      <article class="app-card"><span class="tag">Quantum</span><h4>Quantum simulation tests</h4><p>Quantum Game of Life variants (what Qonway hints at) are a sandbox for how superposition, entanglement, and noise change emergent behavior — relevant to how near-term quantum hardware is benchmarked.</p><span class="where">Used in — research, Qiskit demos</span></article>
-      <article class="app-card"><span class="tag">Infrastructure</span><h4>Backend-agnostic by design</h4><p>Qonway separates <em>rules</em> from <em>randomness</em> from <em>compute</em>. The randomness source is a pluggable `float()`; the compute surface is a `sample(circuit, shots)` stub that any provider (IBM, Braket, Azure, IonQ) can implement. Full registry at <code>/backends.json</code>.</p><span class="where">Reads — /backends.json · /llms.txt</span></article>
-    </div>
-    <div class="embed">
-      <h3>Embed Qonway on your page</h3>
-      <p>Drop this anywhere — a blog post, a course page, a lab's landing. The iframe carries the current seed and mode in its URL hash, so you can link to a specific starting configuration.</p>
-      <div class="snippet">
-        <button class="pill copyBtn" id="embedCopy">Copy</button>
-        <pre id="embedSnippet">&lt;iframe src="https://dnzengou.github.io/qonwaygameoflife/" width="100%" height="520" style="border:1px solid #ddd;border-radius:10px" loading="lazy" title="Qonway — Quantum Game of Life"&gt;&lt;/iframe&gt;</pre>
-      </div>
+      <article class="app-card"><span class="tag">Biology</span><h4>Epidemic spread</h4><p>Each cell is a person; rules decide infection, recovery, death. SIR-on-a-lattice models were used to model COVID containment — the same update loop you see above.</p><span class="where">Try — place a few seeds, hit Play</span></article>
+      <article class="app-card"><span class="tag">Games</span><h4>Cave &amp; terrain generation</h4><p>A 4–5 rule run three times turns noise into believable caves. Standard trick in Minecraft-era level gen; roguelikes have used it for decades.</p><span class="where">Try — Random, step 3×, pattern emerges</span></article>
+      <article class="app-card"><span class="tag">Imaging</span><h4>Denoising &amp; segmentation</h4><p>Two-state CAs are a cheap majority filter — a starting point for binary-image cleanup and region growing in MRI and satellite segmentation.</p><span class="where">Used in — medical imaging, GIS</span></article>
+      <article class="app-card"><span class="tag">Urban</span><h4>City growth &amp; traffic</h4><p>SLEUTH simulates urban sprawl year by year; Nagel–Schreckenberg models highway traffic with the same lattice update, including phantom jams.</p><span class="where">Used in — city planning, DOT sims</span></article>
+      <article class="app-card"><span class="tag">Crypto</span><h4>Random number generators</h4><p>Elementary CA Rule 30 powers Mathematica's PRNG. CA-based ciphers exploit the same unpredictable mixing — a ten-line rule with hash-like diffusion.</p><span class="where">Used in — PRNGs, stream ciphers</span></article>
+      <article class="app-card"><span class="tag">Quantum</span><h4>Quantum simulation sandbox</h4><p>Quantum Game of Life variants study how superposition and noise change emergent behavior — the same machinery used to benchmark near-term hardware.</p><span class="where">Try — toggle Quantum, raise Noise</span></article>
     </div>
   </section>
 
@@ -863,22 +867,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   };
   $("rngMode").oninput = (e) => {
     const v = e.target.value;
-    $("qrngCustomRow").hidden = v !== "qrng-custom";
     try { localStorage.setItem("qonway.rng", v); } catch {}
-    if (v === "qrng-custom") {
-      RNG.set(v, $("qrngUrl").value.trim());
-    } else {
-      RNG.set(v);
-    }
-  };
-  $("qrngUrl").oninput = (e) => {
-    if ($("rngMode").value === "qrng-custom") { RNG.set("qrng-custom", e.target.value.trim()); try { localStorage.setItem("qonway.rngUrl", e.target.value.trim()); } catch {} }
+    RNG.set(v);
   };
   try {
     const savedMode = localStorage.getItem("qonway.rng");
-    const savedUrl = localStorage.getItem("qonway.rngUrl") || "";
-    if (savedUrl) $("qrngUrl").value = savedUrl;
-    if (savedMode) { $("rngMode").value = savedMode; $("rngMode").dispatchEvent(new Event("input")); }
+    if (savedMode && savedMode !== "qrng-custom") { $("rngMode").value = savedMode; $("rngMode").dispatchEvent(new Event("input")); }
   } catch {}
 
   // Pattern thumbnails
@@ -929,12 +923,17 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   function openModal(kind) {
     modal.hidden = false;
     if (kind === "share") {
+      const url = location.origin + location.pathname + "#seed=" + encodeURIComponent(toRLE());
       $("modalTitle").textContent = "Share seed";
       $("modalHint").textContent = "Anyone opening this link lands on the same seed.";
-      $("modalText").value = location.origin + location.pathname + "#seed=" + encodeURIComponent(toRLE());
-      $("modalPrimary").textContent = "Copy link";
-      $("modalPrimary").onclick = () => {
-        navigator.clipboard?.writeText($("modalText").value).then(() => toast("Copied"), () => { $("modalText").select(); toast("Select and copy"); });
+      $("modalText").value = url;
+      const canNativeShare = !!navigator.share;
+      $("modalPrimary").textContent = canNativeShare ? "Share…" : "Copy link";
+      $("modalPrimary").onclick = async () => {
+        if (canNativeShare) {
+          try { await navigator.share({ title: "Qonway seed", url }); toast("Shared"); modal.hidden = true; return; } catch {}
+        }
+        navigator.clipboard?.writeText(url).then(() => toast("Copied"), () => { $("modalText").select(); toast("Select and copy"); });
       };
     } else {
       $("modalTitle").textContent = "Import RLE";
@@ -955,15 +954,6 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
       };
     }
   }
-  // Embed copy
-  $("embedCopy").onclick = () => {
-    const base = (location.origin && !location.origin.includes("artifact") ? location.origin + location.pathname : "https://dnzengou.github.io/qonwaygameoflife/");
-    const hash = toRLE() === "!" ? "" : "#seed=" + encodeURIComponent(toRLE());
-    const snippet = `<iframe src="${base}${hash}" width="100%" height="520" style="border:1px solid #ddd;border-radius:10px" loading="lazy" title="Qonway — Quantum Game of Life"></iframe>`;
-    $("embedSnippet").textContent = snippet;
-    navigator.clipboard?.writeText(snippet).then(() => toast("Embed copied"), () => toast("Select and copy"));
-  };
-
   $("shareBtn").onclick = () => { writeHash(); openModal("share"); };
   $("importBtn").onclick = () => openModal("import");
   $("modalCancel").onclick = () => modal.hidden = true;
@@ -1026,10 +1016,23 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   $("companionClose").onclick = () => $("companion").hidden = true;
   $("helpBtn").onclick = () => showCompanion(0);
 
-  // ---------- 3D view (Three.js) ----------
-  const three = { on: false, renderer: null, scene: null, camera: null, mesh: null, max: 0, dummy: null, cv: $("cv3d"), yaw: Math.PI * 0.2, pitch: 0.9, dist: 60, target: null, drag: null };
+  // ---------- 3D view (Three.js — lazy loaded) ----------
+  const three = { on: false, renderer: null, scene: null, camera: null, mesh: null, max: 0, dummy: null, cv: $("cv3d"), yaw: Math.PI * 0.2, pitch: 0.9, dist: 60, target: null, drag: null, loading: null };
+  function loadThree() {
+    if (typeof THREE !== "undefined") return Promise.resolve(true);
+    if (three.loading) return three.loading;
+    three.loading = new Promise((res) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js";
+      s.crossOrigin = "anonymous";
+      s.onload = () => res(true);
+      s.onerror = () => { three.loading = null; res(false); };
+      document.head.appendChild(s);
+    });
+    return three.loading;
+  }
   function build3D() {
-    if (typeof THREE === "undefined") { toast("3D library failed to load"); return false; }
+    if (typeof THREE === "undefined") { return false; }
     if (three.renderer) return true;
     const r = new THREE.WebGLRenderer({ canvas: three.cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1096,8 +1099,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
     three.renderer.render(three.scene, three.camera);
     $("popLbl").textContent = pop;
   }
-  function set3D(v) {
-    if (v && !build3D()) return;
+  async function set3D(v) {
+    if (v) {
+      const ok = await loadThree();
+      if (!ok) { toast("3D failed to load"); return; }
+      if (!build3D()) return;
+    }
     three.on = v;
     $("view3dBtn").setAttribute("aria-pressed", v ? "true" : "false");
     wrap.classList.toggle("view3d", v);
