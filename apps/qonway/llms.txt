@@ -1,0 +1,40 @@
+# Qonway — Quantum Game of Life
+
+> A browser-native Conway's Game of Life with a quantum-inspired probability-field variant. Zero install. Originally built at Qiskit Camp Madrid 2019; modernized for the web.
+
+## Entry points
+- App: /web/index.html
+- Backends registry: /web/backends.json
+- Source: https://github.com/dnzengou/qonwaygameoflife (new work: https://github.com/dnzengou/evo-qonwaygameolife)
+- License: Apache-2.0
+
+## What agents can do here
+- Load a named pattern (glider, blinker, pulsar, R-pentomino, LWSS, Gosper gun, acorn, toad).
+- Place an RLE pattern via URL hash: `#seed=<url-encoded RLE body>` (no header, no comments).
+- Toggle classical vs quantum-inspired mode. Classical implements B3/S23 on a toroidal grid. Quantum mode holds per-cell probability in [0,1] updated by a smooth bump around the Conway thresholds; collapse edges are controlled by Collapse ↑ / Collapse ↓.
+- Toggle a 3D voxel view (Three.js) where cell height = probability.
+- Swap the randomness source at runtime (Math.random / crypto.getRandomValues / ANU QRNG / custom endpoint).
+- Deep-link to a seed; the page re-encodes the current board to RLE on every edit.
+- Copy an iframe embed snippet carrying the live seed.
+
+## Infrastructure contract
+Qonway separates rules from randomness from compute:
+- **randomness.float() → number in [0,1)** — pluggable. Four sources ship: `pseudo`, `csprng`, `qrng-anu`, `qrng-custom`. The custom source accepts either `{ data: number[] }` JSON or a plaintext list of integers, and auto-normalizes uint8 or uint16.
+- **compute.sample(circuit, shots) → Promise<Uint8Array>** — pluggable. Today only `local.sim` is wired; `qiskit.ibm`, `braket.aws`, `azure.quantum`, `ionq.cloud`, `pennylane.cloud` are declared in `/backends.json` for provider adapters to implement.
+
+The full machine-readable registry is `/backends.json`.
+
+## Keyboard
+- Space: play/pause
+- N: step one generation
+- C: clear
+- R: randomize
+- Q: toggle quantum mode
+- 3: toggle 3D view
+- ⌘Z / Ctrl+Z: undo
+- ?: show onboarding
+
+## Shape
+- Single HTML file, no backend. Canvas 2D for the classical view, Three.js (cdnjs r160 UMD) for the 3D view. Toroidal boundary conditions.
+- State is kept per-viewer in `localStorage` keys prefixed `qonway.` (theme, seen-onboarding, rng choice, rng URL).
+- QRNG bytes are fetched in batches of 1024 uint16 values and refilled when the buffer drops below 64 bits remaining; if a fetch fails the UI shows the error and the hot path falls back to CSPRNG without stalling.
